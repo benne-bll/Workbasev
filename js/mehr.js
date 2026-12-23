@@ -27,11 +27,11 @@ var ov = document.createElement("div");
 ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;" +
 "display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,Arial,sans-serif";
 ov.innerHTML =
-"<div style='background:#1e293b;border-radius:16px;padding:24px;max-width:320px;width:100%;" +
-"border:1px solid #334155;text-align:center'>" +
-"<div style='font-size:15px;color:#f1f5f9;line-height:1.5;margin-bottom:20px'>" + msg + "</div>" +
+"<div style='background:var(--card);border-radius:16px;padding:24px;max-width:320px;width:100%;" +
+"border:1px solid var(--bdr);text-align:center'>" +
+"<div style='font-size:15px;color:var(--txt);line-height:1.5;margin-bottom:20px'>" + msg + "</div>" +
 "<div style='display:flex;gap:10px'>" +
-"<button id='_cfNo'  style='flex:1;padding:12px;background:#334155;color:#94a3b8;border:none;" +
+"<button id='_cfNo'  style='flex:1;padding:12px;background:var(--c2);color:var(--mut);border:none;" +
 "border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit'>Abbrechen</button>" +
 "<button id='_cfYes' style='flex:1;padding:12px;background:#ef4444;color:#fff;border:none;" +
 "border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit'>Loeschen</button>" +
@@ -46,13 +46,13 @@ var ov = document.createElement("div");
 ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;" +
 "display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,Arial,sans-serif";
 ov.innerHTML =
-"<div style='background:#1e293b;border-radius:16px;padding:24px;max-width:320px;width:100%;" +
-"border:1px solid #334155;text-align:center'>" +
-"<div style='font-size:15px;color:#f1f5f9;line-height:1.5;margin-bottom:20px'>" + msg + "</div>" +
+"<div style='background:var(--card);border-radius:16px;padding:24px;max-width:320px;width:100%;" +
+"border:1px solid var(--bdr);text-align:center'>" +
+"<div style='font-size:15px;color:var(--txt);line-height:1.5;margin-bottom:20px'>" + msg + "</div>" +
 "<div style='display:flex;gap:10px'>" +
-"<button id='_cfNo2'  style='flex:1;padding:12px;background:#334155;color:#94a3b8;border:none;" +
+"<button id='_cfNo2'  style='flex:1;padding:12px;background:var(--c2);color:var(--mut);border:none;" +
 "border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit'>Abbrechen</button>" +
-"<button id='_cfYes2' style='flex:1;padding:12px;background:#1e3a5f;color:#fff;border:none;" +
+"<button id='_cfYes2' style='flex:1;padding:12px;background:var(--acc);color:#fff;border:none;" +
 "border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit'>" + yesTxt + "</button>" +
 "</div></div>";
 document.body.appendChild(ov);
