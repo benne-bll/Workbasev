@@ -227,7 +227,7 @@ sSet: function(v){ lsSet("mp_set", JSON.stringify(v)); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
 function eur(v){ return (parseFloat(v)||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" EUR"; }
 function fdat(d){ return d ? new Date(d).toLocaleDateString("de-DE") : "-"; }
-function esc(s){ return String(s||"").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">"); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function el(id){ return document.getElementById(id); }
 function gv(id){ var e=el(id); return e ? e.value.trim() : ""; }
 function sv(id,v){ var e=el(id); if(e) e.value = v||""; }
@@ -278,6 +278,7 @@ var RENDERS = {
   r: function(){ renderRechnungen(); },
   kat: function(){ renderKatalog(); },
   am: function(){ renderAufmass(); },
+  am2: function(){ renderAufmass2(); },
   n: function(){ renderNotizen(); },
   set: function(){ renderSettings(); },
   "ang-edit": function(){ renderAngEditor(); },

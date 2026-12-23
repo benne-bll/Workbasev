@@ -148,7 +148,7 @@ AUFMASS UI
 ============================================================ */
 var AufmassUI = (function() {
 function el(id){return document.getElementById(id);}
-function esc(s){return String(s||"").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">");}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function gv(id){var e=el(id);return e?e.value.trim():"";}
 function sv(id,v){var e=el(id);if(e)e.value=(v===null||v===undefined)?"":String(v);}
 function hide(id){var e=el(id);if(e)e.style.display="none";}

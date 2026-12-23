@@ -187,6 +187,7 @@ if(!smehr) return;
 var chev = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#64748b' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>";
 var rows = [
 {s:"am",  ic:"▦",   nm:"Aufmass",            sub:"Raeume erfassen und berechnen"},
+{s:"am2", ic:"\u25A6",   nm:"Aufmass (neu)",      sub:"Neue Oberflaeche, zum Testen"},
 {s:"kat", ic:"📚", nm:"Leistungskatalog",   sub:"Preisliste verwalten"},
 {s:"zeit",ic:"⏱",   nm:"Zeiterfassung",      sub:"Stunden pro Projekt"},
 {s:"mat", ic:"🧴", nm:"Material-Katalog",   sub:"Preise und Verbrauch"},
