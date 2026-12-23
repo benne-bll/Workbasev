@@ -23,14 +23,7 @@ o.addEventListener("click", function(e){ if(e.target===o) o.classList.remove("op
 });
 
 // Event delegation
-function dlg(sid, attr, fn){
-var c = el("s-"+sid);
-if(!c) return;
-c.addEventListener("click", function(e){
-var t = e.target.closest("["+attr+"]");
-if(t){ e.stopPropagation(); fn(t.getAttribute(attr)); }
-});
-}
+// dlg() ist jetzt in db.js definiert (muss vor allen Modulen geladen sein)
 
 // ============================================================
 // STANDARD LEISTUNGEN

@@ -172,7 +172,7 @@ const PDF = {
             list-style: none;
         }
         .raum-body ul li::before {
-            content: '\2013\00a0';
+            content: '\\2013\\00a0';
             color: #4a5d5e;
         }
         .pausch {

@@ -817,31 +817,6 @@ fdat(r.datum)+
 "</div>";
 }
 
-var istA=r.typ==="abschlag"||r.typ==="voraus";
-return "<div style='font-family:Arial,sans-serif;font-size:12px;color:#1a1a2e;background:#fff;border-radius:12px;padding:22px'>"+
-"<h2 style='font-size:18px;font-weight:900;color:#1e3a5f;margin-bottom:4px'>"+rechTypLbl(r.typ)+"</h2>"+
-"<div style='color:#475569;margin-bottom:3px'>"+esc(r.kundeName||"")+"</div>"+
-(r.objekt?"<div style='color:#94a3b8;font-size:11px'>Objekt: "+esc(r.objekt)+"</div>":"")+
-"<div style='color:#94a3b8;font-size:11px;margin-bottom:12px'>Nr.: "+esc(r.nummer||"")+" • "+fdat(r.datum)+(r.faellig?" • Faellig: "+fdat(r.faellig):"")+"</div>"+
-(r.von?"<div style='color:#475569;font-size:11px;margin-bottom:8px'>Leistungszeitraum: "+esc(r.von)+(r.bis?" bis "+esc(r.bis):"")+"</div>":"")+
-"<table style='width:100%;border-collapse:collapse;margin-bottom:10px'>"+
-"<thead><tr style='border-bottom:2px solid #1e3a5f'><th style='padding:7px 8px;text-align:left;font-size:10px;color:#6b7280'>Pos.</th>"+
-"<th style='padding:7px 8px;text-align:left;font-size:10px;color:#6b7280'>Leistung</th>"+
-"<th style='padding:7px 8px;text-align:right;font-size:10px;color:#6b7280'>Menge</th>"+
-"<th style='padding:7px 8px;text-align:right;font-size:10px;color:#6b7280'>EP</th>"+
-"<th style='padding:7px 8px;text-align:right;font-size:10px;color:#6b7280'>Gesamt</th></tr></thead>"+
-"<tbody>"+rows+"</tbody></table>"+
-"<div style='border-top:1px solid #e2e8f0;padding-top:8px'>"+
-(r.rabatt>0?"<div style='display:flex;justify-content:space-between;padding:3px 0;font-size:11px'><span>Rabatt ("+r.rabatt+"%)</span><span>-"+eur(s.rabatt)+"</span></div>":"")+
-(istA?"<div style='display:flex;justify-content:space-between;padding:3px 0;font-size:11px'><span>"+rechTypLbl(r.typ)+" ("+r.abschlagProz+"%)</span><span>"+eur(s.nettoAbschlag)+"</span></div>":"")+
-"<div style='display:flex;justify-content:space-between;padding:3px 0;font-size:11px'><span>Netto</span><span>"+eur(s.nettoAbschlag)+"</span></div>"+
-"<div style='display:flex;justify-content:space-between;padding:3px 0;font-size:11px'><span>"+(ku?"MwSt. (Par.19)":m0?"0% steuerfrei":"MwSt. 19%")+"</span><span>"+eur(s.mwst)+"</span></div>"+
-"<div style='display:flex;justify-content:space-between;padding:7px 0;font-size:15px;font-weight:900;border-top:2px solid #1e3a5f;margin-top:4px'><span>Brutto</span><span>"+eur(s.brutto)+"</span></div>"+
-"</div>"+
-(ku?"<div style='font-size:10px;color:#16a34a;padding:6px 8px;background:#f0fdf4;border-radius:5px;margin-top:8px'>Gem. §19 UStG wird keine Umsatzsteuer berechnet.</div>":"")+
-"</div>";
-}
-
 // ============================================================
 // PDF
 // ============================================================

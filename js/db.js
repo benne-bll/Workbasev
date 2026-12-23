@@ -1,3 +1,13 @@
+// Event delegation (hier, damit alle Module die Funktion beim Laden schon haben)
+function dlg(sid, attr, fn){
+var c = document.getElementById("s-"+sid);
+if(!c) return;
+c.addEventListener("click", function(e){
+var t = e.target.closest("["+attr+"]");
+if(t){ e.stopPropagation(); fn(t.getAttribute(attr)); }
+});
+}
+
 
 // ============================================================
 // SUPABASE CONFIG
