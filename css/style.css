@@ -727,9 +727,9 @@ pointer-events: none;
 
 /* DARK / LIGHT MODE */
 body.light-mode {
-–bg: #f8fafc; –card: #ffffff; –c2: #f1f5f9;
-–txt: #0f172a; –mut: #64748b; –bdr: #e2e8f0;
-–acc: #0284c7;
+--bg: #f8fafc; --card: #ffffff; --c2: #f1f5f9;
+--txt: #0f172a; --mut: #64748b; --bdr: #e2e8f0;
+--acc: #0284c7;
 }
 body.light-mode .nb { color: #64748b; }
 body.light-mode .nb.on { color: var(--acc); }
