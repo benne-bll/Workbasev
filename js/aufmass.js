@@ -933,7 +933,7 @@ var btn = el("themeToggleBtn"); if(!btn) return;
 // Gespeichertes Theme laden
 try {
 var saved = localStorage.getItem("mp_theme");
-if(saved === "light"){ document.body.classList.add("light-mode"); btn.textContent = "\u2600"; }
+if(saved !== "dark"){ document.body.classList.add("light-mode"); btn.textContent = "\u2600"; }
 } catch(e){}
 
 btn.onclick = function(){
