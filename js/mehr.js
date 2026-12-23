@@ -212,6 +212,12 @@ return "<div class='mehr-row' data-navs='" + r.s + "'>" +
 "<div class='mehr-row-title'>Einstellungen</div>" +
 "<div class='mehr-row-sub'>Firmendaten, Backup, Steuer</div>" +
 "</div>" + chev + "</div>" +
+"<div class='mehr-row' id='mThemeRow'>" +
+"<div class='mehr-row-icon'>\u25D0</div>" +
+"<div class='mehr-row-info'>" +
+"<div class='mehr-row-title'>Darstellung</div>" +
+"<div class='mehr-row-sub'>" + (document.body.classList.contains("light-mode") ? "Hell, tippen f\u00FCr Dunkel" : "Dunkel, tippen f\u00FCr Hell") + "</div>" +
+"</div>" + chev + "</div>" +
 "<div class='sec' style='margin-top:8px'>DATENSICHERUNG</div>" +
 "<div style='display:flex;gap:10px;padding:0 14px 20px'>" +
 "<button class='btn bg2' style='flex:1' id='mBkpBtn'>Backup</button>" +
@@ -220,6 +226,8 @@ return "<div class='mehr-row' data-navs='" + r.s + "'>" +
 smehr.querySelectorAll("[data-navs]").forEach(function(b){
 b.onclick = function(){ navTo(this.getAttribute("data-navs")); };
 });
+var tr = document.getElementById("mThemeRow");
+if(tr) tr.onclick = function(){ var tb = document.getElementById("themeToggleBtn"); if(tb) tb.click(); renderMehr(); };
 var sr = document.getElementById("mSetRow");
 if(sr) sr.onclick = function(){ openSettings(); };
 var bb = document.getElementById("mBkpBtn");
