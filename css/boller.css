@@ -261,3 +261,8 @@ body:not(.light-mode) .a2-add{ color:#1C1C1E; }
 .dash-kpi-val.red{ color:var(--red); }
 .dash-bar-inner{ background:var(--acc); }
 .dash-warn-row span:first-child{ color:var(--txt); }
+
+/* Rechnung 2 */
+#s-rech-edit{ padding-bottom:0; background:var(--bg); }
+.a2-chip:disabled,.a2-fold input:disabled,.a2-fold textarea:disabled,.a2-pos input:disabled,.a2-f input:disabled{ opacity:.65; }
+.a2-sn:disabled{ opacity:1; }
