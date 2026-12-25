@@ -346,7 +346,7 @@ function a2Bind(){
     var w=this.getAttribute("data-a2vins"), sel=el("a2V_"+w); if(!sel||!sel.value) return;
     var v=DB.vorlagen().find(function(x){ return x.id===sel.value; }); if(!v) return;
     var key=w==="ansch"?"anschreiben":"schlusstext";
-    a[key]=(a[key]?a[key]+"\n":"")+v.text; a2Dirty(); renderAngEditor();
+    a[key]=(a[key]?a[key]+"\n":"")+txFill(v.text,a); a2Dirty(); renderAngEditor();
   }; });
 
   // Positionen

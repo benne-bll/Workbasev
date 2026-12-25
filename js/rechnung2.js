@@ -493,7 +493,7 @@ function r2Bind(){
   q("[data-r2vins]").forEach(function(b){ b.onclick=function(){
     var w=this.getAttribute("data-r2vins"), sel=el("r2V_"+w); if(!sel||!sel.value) return;
     var v=DB.vorlagen().find(function(x){ return x.id===sel.value; }); if(!v) return;
-    var key=w==="ansch"?"anschreiben":"schlusstext"; r[key]=(r[key]?r[key]+"\n":"")+v.text; r2Dirty(); renderRechEditor();
+    var key=w==="ansch"?"anschreiben":"schlusstext"; r[key]=(r[key]?r[key]+"\n":"")+txFill(v.text,r); r2Dirty(); renderRechEditor();
   }; });
 
   // Positionen
