@@ -188,6 +188,7 @@ var chev = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='
 var rows = [
 {s:"am",  ic:"▦",   nm:"Aufmass",            sub:"Raeume erfassen und berechnen"},
 {s:"am2", ic:"\u25A6",   nm:"Aufmass (neu)",      sub:"Neue Oberflaeche, zum Testen"},
+{s:"farbe", ic:"\uD83C\uDFA8", nm:"Farbkonzept", sub:"Farben, Moodboard, Kundenansicht"},
 {s:"kat", ic:"📚", nm:"Leistungskatalog",   sub:"Preisliste verwalten"},
 {s:"zeit",ic:"⏱",   nm:"Zeiterfassung",      sub:"Stunden pro Projekt"},
 {s:"mat", ic:"🧴", nm:"Material-Katalog",   sub:"Preise und Verbrauch"},
