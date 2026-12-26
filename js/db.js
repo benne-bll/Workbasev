@@ -12,8 +12,8 @@ if(t){ e.stopPropagation(); fn(t.getAttribute(attr)); }
 // ============================================================
 // SUPABASE CONFIG
 // ============================================================
-var SUPA_URL = "https://ygmtszrmchpdphhfvedz.supabase.co";
-var SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlnbXRzenJtY2hwZHBoaGZ2ZWR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MjUyNTksImV4cCI6MjA5MjIwMTI1OX0.iT8T-4nU685Ns4NttQRz2wz4Y86Su7hIVEdH6Q7BUPo";
+var SUPA_URL = ""; // Online-Sync ist abgeschaltet (kein Zugang im oeffentlichen Code)
+var SUPA_KEY = "";
 var SUPA_USER_ID = "benne_workbase_v1";
 var _supaClient = null;
 var _syncQueue = {};
