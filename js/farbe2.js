@@ -134,7 +134,7 @@ function fbBind(host,c){
     var s=DB.settings(), tb='<div class="tb"><button onclick="window.print()">Drucken / Als PDF speichern</button></div>';
     var body=_bHeader("Farbkonzept",esc(c.name))+"<div class='db'><div class='dtb'><h2>Farbkonzept &ndash; "+esc(c.name)+"</h2></div>"+
       (c.raeume||[]).map(function(r){ return "<div style='margin:14px 0;page-break-inside:avoid'><h3 style='margin:0 0 8px'>"+esc(r.name)+"</h3><div style='max-width:420px'>"+fbRoomSvg(r)+"</div>"+(r.farben||[]).map(function(f){ return "<div style='display:flex;align-items:center;gap:10px;margin:6px 0'><span style='width:28px;height:28px;border-radius:6px;background:"+f.hex+";border:1px solid #ccc;display:inline-block'></span><span><b>"+esc(f.rolle)+"</b> &ndash; "+esc([f.name,f.code,f.hex.toUpperCase()].filter(Boolean).join(" / "))+"</span></div>"; }).join("")+"</div>"; }).join("")+"</div>"+_bFooter("",s);
-    openPDF(_bWrap(_bCSS(),tb,body,"Farbkonzept "+c.name));
+    openPDF(_bWrap(_bCSS(),tb,body,"Farbkonzept "+c.name),"Farbkonzept-"+c.name.replace(/[^A-Za-z0-9 _-]/g,""));
   });
 }
 RENDERS["farbe"] = renderFarbe;
