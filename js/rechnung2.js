@@ -15,13 +15,16 @@ rechTypLbl = function(t){
   if(t==="storno") return "Stornorechnung";
   return _rechTypLbl_alt(t);
 };
-function genRechNr(){
-  var jahr=new Date().getFullYear(), max=0;
+// Eigene Nummernkreise je Rechnungsart, jeder lueckenlos pro Jahr:
+// R- Rechnung, AR- Abschlag, SR- Schlussrechnung, ST- Storno
+function rechPraefix(typ){ return typ==="abschlag"||typ==="teil"?"AR":typ==="schluss"?"SR":typ==="storno"?"ST":"R"; }
+function genRechNr(typ){
+  var pf=rechPraefix(typ), jahr=new Date().getFullYear(), max=0, re=new RegExp("^"+pf+"-(\\d{4})-(\\d+)$");
   DB.rech2().forEach(function(x){
-    var m=/^R-(\d{4})-(\d+)$/.exec(x.nummer||"");
+    var m=re.exec(x.nummer||"");
     if(m && parseInt(m[1],10)===jahr && parseInt(m[2],10)>max) max=parseInt(m[2],10);
   });
-  return "R-"+jahr+"-"+String(max+1).padStart(3,"0");
+  return pf+"-"+jahr+"-"+String(max+1).padStart(3,"0");
 }
 var _rechSummen_alt = rechSummen;
 rechSummen = function(r){
@@ -400,7 +403,7 @@ function r2Finalisieren(){
   var r=RECH.current;
   if(!r.positionen.length){ toast("Mindestens eine Position n\u00F6tig",true); return; }
   var tun=function(){
-    r.nummer=genRechNr(); r.final=true; r.finalAm=Date.now();
+    r.nummer=genRechNr(r.typ); r.final=true; r.finalAm=Date.now();
     if(!r.status||r.status==="storniert") r.status="offen";
     r.faellig=faelligAm(r.datum,r.zahlungsziel||14);
     r2Persist(r); haptic("medium"); toast("Rechnung "+r.nummer+" finalisiert"); renderRechEditor();
@@ -414,7 +417,7 @@ function r2Storno(){
     var neu=JSON.parse(JSON.stringify(r));
     neu.id=uid(); neu.typ="storno"; neu.stornoVon=r.id; neu.stornoNr=r.nummer; neu.abzuege=[]; neu.zahlungen=[];
     neu.positionen.forEach(function(p){ p.menge=-(parseFloat(p.menge)||0); });
-    neu.datum=new Date().toISOString().slice(0,10); neu.nummer=genRechNr(); neu.final=true; neu.finalAm=Date.now(); neu.status="storniert"; neu.erstellt=Date.now();
+    neu.datum=new Date().toISOString().slice(0,10); neu.nummer=genRechNr("storno"); neu.final=true; neu.finalAm=Date.now(); neu.status="storniert"; neu.erstellt=Date.now();
     neu.faellig=""; neu.anschreiben="Hiermit stornieren wir die Rechnung "+r.nummer+".";
     var alle=DB.rech2(); alle.push(neu);
     var i=alle.findIndex(function(x){ return x.id===r.id; }); if(i>=0){ alle[i].status="storniert"; }
