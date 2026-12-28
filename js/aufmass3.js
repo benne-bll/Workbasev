@@ -27,17 +27,21 @@ function am3Preis(kw){
   var K=DB.katalog(), k=K.filter(function(x){ return am3Norm(x.name).indexOf(kw)>=0; })[0];
   return k?{ep:parseFloat(k.preis)||0,text:k.text||"",einh:k.einh}:{ep:0,text:"",einh:""};
 }
+function am3Inject(){
+  var host=el("s-am2"); if(!host || host.querySelector("[data-act='back']") || host.querySelector("#am3Btn")) return;
+  var sb=host.querySelector(".sb")||host; var b=document.createElement("button");
+  b.id="am3Btn"; b.className="btn bp"; b.style.cssText="width:100%;margin:10px 0"; b.textContent="Angebot aus Aufma\u00DF erstellen";
+  b.onclick=function(){ var rooms=am3Rooms(); AM3.sel={}; rooms.forEach(function(r){ AM3.sel[r.id]=am3Lines(r).length>0; }); AM3.open=true; am3Sheet(); };
+  sb.insertBefore(b,sb.firstChild);
+}
 (function(){
   var _r=renderAufmass2;
-  renderAufmass2=function(){
-    _r();
-    var host=el("s-am2"); if(!host || host.querySelector("#am3Btn")) { if(AM3.open) am3Sheet(); return; }
-    var sb=host.querySelector(".sb")||host; var b=document.createElement("button");
-    b.id="am3Btn"; b.className="btn bp"; b.style.cssText="width:100%;margin:10px 0"; b.textContent="Angebot aus Aufma\u00DF erstellen";
-    b.onclick=function(){ var rooms=am3Rooms(); AM3.sel={}; rooms.forEach(function(r){ AM3.sel[r.id]=am3Lines(r).length>0; }); AM3.open=true; am3Sheet(); };
-    sb.insertBefore(b,sb.firstChild);
-  };
+  renderAufmass2=function(){ _r(); am3Inject(); if(typeof am4Inject==="function") am4Inject(); if(AM3.open) am3Sheet(); };
   RENDERS["am2"]=function(){ renderAufmass2(); };
+  // Auch nach internem Neuzeichnen (Zurueck aus dem Raum) die Knoepfe setzen
+  function watch(){ var h=el("s-am2"); if(!h){ setTimeout(watch,300); return; }
+    new MutationObserver(function(){ am3Inject(); if(typeof am4Inject==="function") am4Inject(); }).observe(h,{childList:true}); }
+  watch();
 })();
 function am3Sheet(){
   var o=el("am3Ov"); if(o) o.remove(); if(!AM3.open) return;

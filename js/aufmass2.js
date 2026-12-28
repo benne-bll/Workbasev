@@ -314,6 +314,7 @@ function renderEditor(id){
     "<div class='am2-fb'><button type='button' class='am2-btn' data-act='next'>Naechster Raum</button>" +
     "<button type='button' class='am2-btn pri' data-act='done'>Fertig</button></div></div>";
   root.innerHTML = h;
+  if (window.am4Hook) { try { window.am4Hook(r, root); } catch(e) {} }
 }
 
 /* ---------- Editor Fassade ---------- */
@@ -367,6 +368,7 @@ function renderEditorFassade(r){
     "<div class='am2-foot'><div class='am2-bar'><span>Zu beschichten</span><b id='bar-zu'>" + aS(o.zu) + " m" + SQ + "</b><span></span></div>" +
     "<div class='am2-fb'><button type='button' class='am2-btn pri' data-act='done'>Fertig</button></div></div>";
   root.innerHTML = h;
+  if (window.am4Hook) { try { window.am4Hook(r, root); } catch(e) {} }
 }
 
 /* ---------- Live-Aktualisierung ohne Neuzeichnen ---------- */
