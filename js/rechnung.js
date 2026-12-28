@@ -1229,7 +1229,7 @@ if(!r){ toast("Keine Rechnung geladen",true); return; }
 rechSyncAll();
 var s=rechSummen(r); var ku=s.ku; var m0=s.mwst0;
 var set=DB.settings();
-var firma=esc(set.firma||"Workbase");
+var firma=esc(set.firma||"Boller");
 var pos=r.positionen||[]; var gruppen={}; var nr=0;
 pos.forEach(function(p){ var g=p.gruppe||"Allgemein"; if(!gruppen[g])gruppen[g]=[]; gruppen[g].push(p); });
 var rows="";
@@ -1557,7 +1557,7 @@ var html = "<!DOCTYPE html><html lang='de'><head><meta charset='UTF-8'>"+
 "<div class='tb'><button onclick='window.print()'>Drucken / Als PDF</button></div>"+
 "<div class='pg'>"+
 "<div style='display:flex;justify-content:space-between;margin-bottom:28px;padding-bottom:14px;border-bottom:3px solid #ef4444'>"+
-"<div><div style='font-size:22px;font-weight:900;color:#1e3a5f'>"+esc(set.firma||"Workbase")+"</div>"+
+"<div><div style='font-size:22px;font-weight:900;color:#1e3a5f'>"+esc(set.firma||"Boller")+"</div>"+
 "<div style='font-size:11px;color:#6b7280;line-height:1.8;margin-top:6px'>"+esc(set.adr||"")+"<br>"+esc(set.tel||"")+(set.mail?" • "+esc(set.mail):"")+"</div></div>"+
 "<div style='text-align:right'>"+
 "<div style='font-size:22px;font-weight:900;color:#ef4444'>"+stufe+". MAHNUNG</div>"+
@@ -2349,14 +2349,14 @@ if(CS==="n") renderNotizen();
 function openSettings(){
 var s=DB.settings();
 var ku=el("setKU"); if(ku) ku.checked=!!s.ku;
-sv("setFirma",s.firma||"Workbase");
-sv("setInhaber",s.inhaber||"Boller");
-sv("setAdr",s.adr||"Musterstrasse 12, 80333 Muenchen");
-sv("setTel",s.tel||"0170 123 4567");
-sv("setMail",s.mail||"info@Workbase.de");
-sv("setUst",s.ust||"DE123456789");
-sv("setIban",s.iban||"DE12 3456 7890 1234 5678 90");
-sv("setBic",s.bic||"MUBKDE12XXX");
+sv("setFirma",s.firma||"Boller");
+sv("setInhaber",s.inhaber||"");
+sv("setAdr",s.adr||"");
+sv("setTel",s.tel||"");
+sv("setMail",s.mail||"");
+sv("setUst",s.ust||"");
+sv("setIban",s.iban||"");
+sv("setBic",s.bic||"");
 mo("m-set");
 }
 function renderSettings(){ openSettings(); }
@@ -2382,12 +2382,12 @@ function buildDocHTML(d){
 var s=DB.settings();
 var firma=esc(s.firma||"Workbase");
 var inhaber=esc(s.inhaber||"Boller");
-var adr=esc(s.adr||"Musterstrasse 12, 80333 Muenchen");
-var tel=esc(s.tel||"0170 123 4567");
-var mail=esc(s.mail||"info@Workbase.de");
-var ust=esc(s.ust||"DE123456789");
-var iban=esc(s.iban||"DE12 3456 7890 1234 5678 90");
-var bic=esc(s.bic||"MUBKDE12XXX");
+var adr=esc(s.adr||"");
+var tel=esc(s.tel||"");
+var mail=esc(s.mail||"");
+var ust=esc(s.ust||"");
+var iban=esc(s.iban||"");
+var bic=esc(s.bic||"");
 var rows=(d.items||[]).map(function(item,i){
 return "<tr><td style='padding:8px 10px;border-bottom:1px solid #f0f0f0;color:#9ca3af;font-size:10px'>"+(i+1)+"</td>" +
 "<td style='padding:8px 10px;border-bottom:1px solid #f0f0f0'>"+esc(item.name)+"</td>" +

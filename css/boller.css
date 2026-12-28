@@ -266,3 +266,14 @@ body:not(.light-mode) .a2-add{ color:#1C1C1E; }
 #s-rech-edit{ padding-bottom:0; background:var(--bg); }
 .a2-chip:disabled,.a2-fold input:disabled,.a2-fold textarea:disabled,.a2-pos input:disabled,.a2-f input:disabled{ opacity:.65; }
 .a2-sn:disabled{ opacity:1; }
+
+/* ---- Material-Karten im Boller-Look ---- */
+.mat-karte{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.mat-karte-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mat-karte-nm{font-weight:700;font-size:16px;flex:1 1 100%}
+.mat-marke-badge,.mat-kat-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--tintt)}
+.mat-kat-badge{background:var(--c2);color:var(--mut)}
+.mat-karte-row{display:flex;flex-wrap:wrap;gap:4px 14px}
+.mat-kl{font-size:13px;color:var(--mut)}
+.mat-karte-preise{font-size:13px;font-weight:600;color:var(--txt)}
+.mat-karte-btns{margin-top:4px}
