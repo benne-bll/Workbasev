@@ -36,7 +36,7 @@ function renderProjekte(){
 
 function p2Detail(host){
   var p=p2Get(P2.det), k=p2Kunde(p), z=p2Stunden(p);
-  var tabs=[["ue","\u00DCbersicht"],["be","Bereiche"],["ze","Zeiten"]].map(function(t){ return "<button class='a2-chip"+(P2.tab===t[0]?" on":"")+"' data-p2t='"+t[0]+"'>"+t[1]+"</button>"; }).join("");
+  var tabs=[["ue","\u00DCbersicht"],["be","Bereiche"],["ze","Zeiten"],["fo","Fotos"],["no","Notizen"]].map(function(t){ return "<button class='a2-chip"+(P2.tab===t[0]?" on":"")+"' data-p2t='"+t[0]+"'>"+t[1]+"</button>"; }).join("");
   var body="";
   if(P2.tab==="ue"){
     var ang=p.angId?DB.ang2().find(function(a){ return a.id===p.angId; }):null;
@@ -57,6 +57,10 @@ function p2Detail(host){
         "<button class='a2-tag "+tone+"' data-p2bs='"+i+"' style='border:0'>"+lbl+"</button><button class='a2-ib' data-p2bd='"+i+"' style='width:36px;height:36px;border-radius:10px'>"+a2svg(A2IC.x,16)+"</button></div>"; }).join(""):"<div style='color:var(--mut);font-size:14px'>Noch keine Bereiche.</div>")+
       "<div class='a2-card'><div style='display:flex;gap:8px'><input id='p2BN' placeholder='Neuer Bereich, z. B. Wohnzimmer' style='flex:1;min-height:44px;padding:0 12px;font-size:16px'><button class='a2-add' id='p2BA'>"+a2svg(A2IC.plus)+"</button></div></div>"+
       "<button class='btn bg2' id='p2BAng'>Bereiche aus Angebot \u00FCbernehmen</button>";
+  } else if(P2.tab==="fo"){
+    body=p2FotoHtml();
+  } else if(P2.tab==="no"){
+    body=p2NotizHtml(p);
   } else {
     var ZL=DB.zeiten().filter(function(x){ return x.pid===p.id; }).slice().reverse();
     body="<div class='a2-card'><div class='a2-f'><label for='p2ZS'>Stunden</label><input id='p2ZS' inputmode='decimal' placeholder='z. B. 4,5'></div>"+
@@ -112,6 +116,7 @@ function p2Bind(host){
   });
   on("p2Dl",function(){ var id=P2.sheet.id; iosConfirm("Baustelle l\u00F6schen?",function(){ DB.sP(DB.projekte().filter(function(x){ return x.id!==id; })); P2.sheet=null; P2.det=""; toast("Gel\u00F6scht"); renderProjekte(); }); });
   var p=P2.det?p2Get(P2.det):null; if(!p) return;
+  if(P2.tab==="fo") p2FotoBind(p); if(P2.tab==="no") p2NotizBind(p);
   on("p2BA",function(){ var n=el("p2BN").value.trim(); if(!n) return; p.bereiche=(p.bereiche||[]); p.bereiche.push({id:uid(),name:n,status:"offen"}); p2Save(p); renderProjekte(); });
   host.querySelectorAll("[data-p2bs]").forEach(function(b){ b.onclick=function(){ var x=p.bereiche[+b.getAttribute("data-p2bs")]; x.status={offen:"laeuft",laeuft:"fertig",fertig:"offen"}[x.status||"offen"]; p2Save(p); renderProjekte(); }; });
   host.querySelectorAll("[data-p2bd]").forEach(function(b){ b.onclick=function(){ p.bereiche.splice(+b.getAttribute("data-p2bd"),1); p2Save(p); renderProjekte(); }; });
