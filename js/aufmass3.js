@@ -22,8 +22,9 @@ function am3Lines(r){
   }
   return L;
 }
+function am3Norm(t){ return String(t||"").toLowerCase().replace(/\u00E4|ae/g,"a").replace(/\u00F6|oe/g,"o").replace(/\u00FC|ue/g,"u").replace(/\u00DF/g,"ss"); }
 function am3Preis(kw){
-  var K=DB.katalog(), k=K.filter(function(x){ return (x.name||"").toLowerCase().indexOf(kw)>=0; })[0];
+  var K=DB.katalog(), k=K.filter(function(x){ return am3Norm(x.name).indexOf(kw)>=0; })[0];
   return k?{ep:parseFloat(k.preis)||0,text:k.text||"",einh:k.einh}:{ep:0,text:"",einh:""};
 }
 function am3Inject(){
