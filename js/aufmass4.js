@@ -43,9 +43,10 @@ window.am4Hook=function(r,root){
 function am4View(m,done){
   var o=document.createElement("div"); o.style.cssText="position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column";
   o.innerHTML="<div style='flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;"+(m.kind==="skizze"?"background:#fff":"")+"'><img src='"+m.data+"' style='max-width:100%;max-height:100%'></div>"+
-    "<div style='display:flex;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))'><button class='btn bg2' id='am4Vx' style='flex:1'>Schlie\u00DFen</button><button class='btn bg2' id='am4Vd' style='flex:1;color:var(--red)'>L\u00F6schen</button></div>";
+    "<div style='display:flex;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))'><button class='btn bg2' id='am4Vx' style='flex:1'>Schlie\u00DFen</button>"+(m.vec?"<button class='btn bp' id='am4Ve' style='flex:1'>Bearbeiten</button>":"")+"<button class='btn bg2' id='am4Vd' style='flex:1;color:var(--red)'>L\u00F6schen</button></div>";
   document.body.appendChild(o);
   document.getElementById("am4Vx").onclick=function(){ o.remove(); };
+  var ve=document.getElementById("am4Ve"); if(ve) ve.onclick=function(){ o.remove(); am4Sketch(AufmassStore.get(m.rid),done,m); };
   document.getElementById("am4Vd").onclick=function(){ iosConfirm("L\u00F6schen?",function(){ AM4.del(m.id,function(){ o.remove(); done(); }); }); };
 }
 
