@@ -29,6 +29,8 @@
   <div id="s-ger"  class="scr"></div>
   <div id="s-txt"  class="scr"></div>
   <div id="s-farbe" class="scr"></div>
+  <div id="s-dsg" class="scr"></div>
+  <div id="s-brf" class="scr"></div>
   <div id="s-set" class="scr"></div>
     <div id="s-mehr" class="scr"></div>
   </div>
@@ -422,9 +424,11 @@
   <div class="fg"><label>Adresse</label><input id="setAdr" type="text" autocomplete="off"></div>
   <div class="fg"><label>Telefon</label><input id="setTel" type="tel"></div>
   <div class="fg"><label>E-Mail</label><input id="setMail" type="email"></div>
-  <div class="fg"><label>USt-IdNr.</label><input id="setUst" type="text" autocomplete="off"></div>
+  <div class="fg"><label>Steuernummer (Pflicht auf Rechnungen)</label><input id="setStnr" type="text" autocomplete="off" placeholder="z. B. 123/456/78901"></div>
+  <div class="fg"><label>USt-IdNr. (falls vorhanden)</label><input id="setUst" type="text" autocomplete="off"></div>
   <div class="fg"><label>IBAN</label><input id="setIban" type="text" autocomplete="off"></div>
   <div class="fg"><label>BIC</label><input id="setBic" type="text" autocomplete="off"></div>
+  <button class="btn bg2" id="setDsg" style="width:100%;margin-top:6px">Designs, Logo und Briefpapier</button>
   <div class="row" style="margin-top:10px">
     <button class="btn bg2" id="setCan">Schliessen</button>
     <button class="btn bp" id="setSav">Speichern</button>
@@ -736,6 +740,7 @@
 <script src="js/material2.js"></script>
 <script src="js/texte2.js"></script>
 <script src="js/geraete2.js"></script>
+<script src="js/design2.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

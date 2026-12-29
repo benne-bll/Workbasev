@@ -2354,13 +2354,14 @@ sv("setInhaber",s.inhaber||"");
 sv("setAdr",s.adr||"");
 sv("setTel",s.tel||"");
 sv("setMail",s.mail||"");
-sv("setUst",s.ust||"");
+sv("setUst",s.ust||""); sv("setStnr",s.stnr||"");
 sv("setIban",s.iban||"");
 sv("setBic",s.bic||"");
 mo("m-set");
 }
 function renderSettings(){ openSettings(); }
 el("setCan").onclick=function(){ mc("m-set"); };
+el("setDsg").onclick=function(){ mc("m-set"); navTo("dsg"); };
 // Unterschrift-Button in Settings
 function openSigBtnCheck(){
 var b=el("setSigBtn"); if(b) b.onclick=function(){ openSigVerwaltung(); };
@@ -2370,7 +2371,7 @@ el("setSav").onclick=function(){
 var s=DB.settings();
 var ku=el("setKU"); s.ku=ku?ku.checked:false;
 s.firma=gv("setFirma"); s.inhaber=gv("setInhaber"); s.adr=gv("setAdr");
-s.tel=gv("setTel"); s.mail=gv("setMail"); s.ust=gv("setUst");
+s.tel=gv("setTel"); s.mail=gv("setMail"); s.ust=gv("setUst"); s.stnr=gv("setStnr");
 s.iban=gv("setIban"); s.bic=gv("setBic");
 DB.sSet(s); mc("m-set"); toast("Einstellungen gespeichert");
 };
