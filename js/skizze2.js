@@ -26,10 +26,11 @@ am4Sketch=function(r,done,edit){
   o.innerHTML="<div id='sk2Bar' style='display:flex;gap:6px;align-items:center;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--bdr);overflow-x:auto;-webkit-overflow-scrolling:touch'>"+
     btn("sk2X","\u2715","Schliessen")+btn("sk2U","\u21B6","Rueckgaengig")+btn("sk2R","\u21B7","Wiederholen")+
     "<span style='width:1px;height:26px;background:var(--bdr);margin:0 2px'></span>"+
-    btn("sk2tD","\u270E","Zeichnen")+btn("sk2tE","\u232B","Radierer")+btn("sk2tH","\u270B","Verschieben")+
+    btn("sk2tD","\u270E","Zeichnen")+btn("sk2tE","\u232B","Radierer")+btn("sk2tH","\u270B","Verschieben")+btn("sk2tM","\u2194","Wandlaenge eingeben")+btn("sk2tO","\u25AF","Tuer / Fenster")+
     "<span style='width:1px;height:26px;background:var(--bdr);margin:0 2px'></span>"+
     btn("sk2G","\u25A6","Raster")+btn("sk2S","\u2571","Linien begradigen")+btn("sk2F","\u25CE","Alles zeigen")+
-    "<button type='button' id='sk2Ok' style='margin-left:auto;height:40px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-size:15px;font-weight:600;padding:0 16px'>Fertig</button></div>"+
+    "<button type='button' id='sk2A' style='margin-left:auto;height:40px;border-radius:10px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap'>Ins Aufma\u00DF</button>"+
+    "<button type='button' id='sk2Ok' style='margin-left:6px;height:40px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-size:15px;font-weight:600;padding:0 16px'>Fertig</button></div>"+
     "<div style='flex:1;min-height:0;position:relative'><canvas id='sk2Cv' style='position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#fff'></canvas>"+
     "<div id='sk2Hint' style='position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#777;pointer-events:none'>Zeichnen mit Stift oder Finger \u00B7 zwei Finger: verschieben und zoomen</div></div>";
   document.body.appendChild(o);
@@ -55,7 +56,18 @@ am4Sketch=function(r,done,edit){
     }
     c.lineCap="round"; c.lineJoin="round"; c.strokeStyle="#1b1b1b"; c.lineWidth=opt.lw||3;
     lines.forEach(function(l){ var a=S(l.a), b=S(l.b); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); });
-    c.fillStyle="#1b1b1b";
+    lines.forEach(function(l){
+      (l.op||[]).forEach(function(op){
+        var a=S(l.a), b=S(l.b), pl=Math.hypot(b[0]-a[0],b[1]-a[1]); if(!pl) return;
+        var ux=(b[0]-a[0])/pl, uy=(b[1]-a[1])/pl, cx=a[0]+(b[0]-a[0])*op.pos, cy=a[1]+(b[1]-a[1])*op.pos, hw=op.b*v.k/2;
+        var p1=[cx-ux*hw,cy-uy*hw], p2=[cx+ux*hw,cy+uy*hw];
+        c.strokeStyle="#fff"; c.lineWidth=(opt.lw||3)+4; c.beginPath(); c.moveTo(p1[0],p1[1]); c.lineTo(p2[0],p2[1]); c.stroke();
+        c.lineWidth=2;
+        if(op.t==="tuer"){ c.strokeStyle="#d97706"; var an=Math.atan2(uy,ux); c.beginPath(); c.moveTo(p1[0],p1[1]); c.lineTo(p1[0]-uy*hw*2,p1[1]+ux*hw*2); c.stroke(); c.beginPath(); c.arc(p1[0],p1[1],hw*2,an,an+Math.PI/2); c.stroke(); }
+        else { c.strokeStyle="#2563eb"; [-3,3].forEach(function(o){ c.beginPath(); c.moveTo(p1[0]-uy*o,p1[1]+ux*o); c.lineTo(p2[0]-uy*o,p2[1]+ux*o); c.stroke(); }); }
+      });
+    });
+    c.lineWidth=opt.lw||3; c.fillStyle="#1b1b1b";
     lines.forEach(function(l){ [l.a,l.b].forEach(function(p){ var q=S(p); c.beginPath(); c.arc(q[0],q[1],3.2,0,7); c.fill(); }); });
     c.font="600 "+(opt.fs||13)+"px -apple-system,Helvetica,Arial,sans-serif"; c.textAlign="center"; c.textBaseline="middle";
     lines.forEach(function(l){
@@ -71,7 +83,7 @@ am4Sketch=function(r,done,edit){
 
   function upd(){
     function on(id,v){ var e=o.querySelector("#"+id); e.style.background=v?"var(--tint)":"var(--card)"; e.style.borderColor=v?"var(--acc)":"var(--bdr)"; }
-    on("sk2tD",tool==="draw"); on("sk2tE",tool==="erase"); on("sk2tH",tool==="hand"); on("sk2G",grid); on("sk2S",straight);
+    on("sk2tD",tool==="draw"); on("sk2tE",tool==="erase"); on("sk2tH",tool==="hand"); on("sk2tM",tool==="meas"); on("sk2tO",tool==="open"); on("sk2G",grid); on("sk2S",straight);
     o.querySelector("#sk2U").style.opacity=hist.length?1:.35; o.querySelector("#sk2R").style.opacity=redo.length?1:.35;
   }
 
@@ -133,6 +145,7 @@ am4Sketch=function(r,done,edit){
     if(gest) return;
     var panOnly=(tool==="hand")||(e.pointerType==="touch"&&penSeen);
     if(panOnly){ cur={pan:true,sx:p[0],sy:p[1],ox:view.ox,oy:view.oy}; return; }
+    if(tool==="meas"||tool==="open"){ cur={tap:true,sx:p[0],sy:p[1]}; return; }
     if(tool==="erase"){ cur={erase:true}; erase(wd(p[0],p[1])); return; }
     cur={pts:[wd(p[0],p[1])]};
   });
@@ -145,6 +158,7 @@ am4Sketch=function(r,done,edit){
       view.k=Math.max(0.08,Math.min(8,gest.k0*d/gest.d0)); view.ox=mx-gest.w[0]*view.k; view.oy=my-gest.w[1]*view.k; paint(); return;
     }
     if(!cur) return;
+    if(cur.tap) return;
     if(cur.pan){ view.ox=cur.ox+(p[0]-cur.sx); view.oy=cur.oy+(p[1]-cur.sy); paint(); return; }
     if(cur.erase){ erase(wd(p[0],p[1])); return; }
     cur.pts.push(wd(p[0],p[1])); paint();
@@ -155,6 +169,7 @@ am4Sketch=function(r,done,edit){
     if(!had||!cur) return;
     var c=cur; cur=null;
     if(c.pts){ finish(c.pts); }
+    if(c.tap){ var pp=pos(e); if(Math.hypot(pp[0]-c.sx,pp[1]-c.sy)<10) tapAt(wd(pp[0],pp[1])); }
     upd(); paint();
   }
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
@@ -167,7 +182,79 @@ am4Sketch=function(r,done,edit){
     view.k=k; view.ox=(W-(x1-x0)*k)/2-x0*k; view.oy=(H-(y1-y0)*k)/2-y0*k; paint();
   }
   function close(){ window.removeEventListener("resize",size); o.remove(); }
+  function num(v){ var n=parseFloat(String(v||"").replace(",",".")); return isNaN(n)?0:n; }
+  function ask(title,fields,btns,pre){
+    var s=document.createElement("div"); s.style.cssText="position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9";
+    var h="<div style='background:var(--bg);color:var(--txt);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))'><div style='font-size:17px;font-weight:700;margin-bottom:10px'>"+title+"</div>"+(pre||"");
+    fields.forEach(function(f){ h+="<div style='margin-bottom:8px'><label style='font-size:12px;color:var(--mut)'>"+f.l+"</label><input data-f='"+f.id+"' value=\""+String(f.v==null?"":f.v).replace(/"/g,"&quot;")+"\" inputmode='"+(f.txt?"text":"decimal")+"' style='width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bdr);background:var(--card);color:var(--txt)'></div>"; });
+    btns.forEach(function(b){ h+="<button type='button' data-b='"+b.id+"' style='width:100%;height:46px;margin-top:6px;border-radius:12px;border:"+(b.p?"0":"1px solid var(--bdr)")+";background:"+(b.p?"var(--acc)":"var(--card)")+";color:"+(b.p?"#fff":(b.red?"var(--red)":"var(--txt)"))+";font-size:16px;font-weight:600'>"+b.t+"</button>"; });
+    s.innerHTML=h+"</div>"; o.appendChild(s);
+    function vals(){ var r={}; s.querySelectorAll("[data-f]").forEach(function(i){ r[i.getAttribute("data-f")]=i.value; }); return r; }
+    s.querySelectorAll("[data-b]").forEach(function(bt){ bt.onclick=function(){ var b=btns.filter(function(x){ return x.id===bt.getAttribute("data-b"); })[0], v=vals(); s.remove(); if(b.fn) b.fn(v); }; });
+    var f0=s.querySelector("[data-f]"); if(f0){ f0.focus(); try{ f0.select(); }catch(x){} }
+    return s;
+  }
+  function nearLine(p,tol){ var best=null,bd=tol; lines.forEach(function(l){ var d=sk2DistSeg(p,l.a,l.b); if(d<bd){ bd=d; best=l; } }); return best; }
+  function setLen(l,newcm){
+    var dx=l.b[0]-l.a[0], dy=l.b[1]-l.a[1], len=Math.hypot(dx,dy); if(!len||newcm<=0) return;
+    var ux=dx/len, uy=dy/len, d=[ux*(newcm-len),uy*(newcm-len)], pb=l.b[0]*ux+l.b[1]*uy;
+    push();
+    lines.forEach(function(m){ [m.a,m.b].forEach(function(q){ if(q[0]*ux+q[1]*uy>=pb-0.5){ q[0]+=d[0]; q[1]+=d[1]; } }); });
+    paint();
+  }
+  function tapAt(p){
+    var tol=22/view.k, l=nearLine(p,tol); if(!l) return;
+    if(tool==="meas"){
+      var len=Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1]);
+      ask("Wandl\u00E4nge",[{id:"l",l:"L\u00E4nge in m",v:(Math.round(len)/100).toFixed(2).replace(".",",")}],[{id:"ok",t:"\u00DCbernehmen",p:1,fn:function(v){ var n=num(v.l)*100; if(n<10){ toast("Bitte L\u00E4nge in m eingeben",true); return; } setLen(l,n); }},{id:"x",t:"Abbrechen"}]);
+      return;
+    }
+    var dl=Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1])||1, t=((p[0]-l.a[0])*(l.b[0]-l.a[0])+(p[1]-l.a[1])*(l.b[1]-l.a[1]))/(dl*dl);
+    var ex=null; (l.op||[]).forEach(function(op){ if(Math.abs(op.pos-t)*dl<op.b/2+15) ex=op; });
+    var typ=ex?ex.t:"tuer";
+    var pre="<div style='display:flex;gap:8px;margin-bottom:10px'><button type='button' id='skTt' style='flex:1;height:40px;border-radius:10px;border:2px solid var(--bdr);background:var(--card);color:var(--txt)'>T\u00FCr</button><button type='button' id='skTf' style='flex:1;height:40px;border-radius:10px;border:2px solid var(--bdr);background:var(--card);color:var(--txt)'>Fenster</button></div>";
+    var btns=[{id:"ok",t:"Speichern",p:1,fn:function(v){ var b=num(v.b)*100, h=num(v.h)*100; if(b<10||h<10){ toast("Ma\u00DFe eingeben",true); return; }
+          push(); var half=b/2/dl, pos=Math.max(half,Math.min(1-half,t)); if(ex){ ex.t=typ; ex.b=b; ex.h=h; } else { l.op=l.op||[]; l.op.push({t:typ,b:b,h:h,pos:pos}); } paint(); }}];
+    if(ex) btns.push({id:"del",t:"Entfernen",red:1,fn:function(){ push(); l.op=l.op.filter(function(x){ return x!==ex; }); paint(); }});
+    btns.push({id:"x",t:"Abbrechen"});
+    var sh=ask(ex?"\u00D6ffnung \u00E4ndern":"T\u00FCr / Fenster",[{id:"b",l:"Breite in m",v:ex?(ex.b/100).toFixed(2).replace(".",","):"1,01"},{id:"h",l:"H\u00F6he in m",v:ex?(ex.h/100).toFixed(2).replace(".",","):"2,05"}],btns,pre);
+    function sel(){ sh.querySelector("#skTt").style.borderColor=typ==="tuer"?"var(--acc)":"var(--bdr)"; sh.querySelector("#skTf").style.borderColor=typ==="offen"?"var(--acc)":"var(--bdr)"; }
+    function dflt(){ var bi=sh.querySelector("[data-f='b']"), hi=sh.querySelector("[data-f='h']"); if(!ex){ bi.value="1,01"; hi.value=typ==="tuer"?"2,05":"1,25"; } }
+    sh.querySelector("#skTt").onclick=function(){ typ="tuer"; sel(); dflt(); }; sh.querySelector("#skTf").onclick=function(){ typ="offen"; sel(); dflt(); }; sel();
+  }
+  function order(){
+    var key=function(p){ return Math.round(p[0])+"_"+Math.round(p[1]); }, rest=lines.slice();
+    if(!rest.length) return {walls:[],closed:false};
+    var first=rest.shift(), chain=[{l:first,rev:false}], end=key(first.b), start=key(first.a);
+    for(var guard=0;guard<500;guard++){
+      var idx=-1,rev=false; for(var i=0;i<rest.length;i++){ if(key(rest[i].a)===end){ idx=i; rev=false; break; } if(key(rest[i].b)===end){ idx=i; rev=true; break; } }
+      if(idx<0) break; var m=rest.splice(idx,1)[0]; chain.push({l:m,rev:rev}); end=key(rev?m.a:m.b);
+      if(end===start) break;
+    }
+    var closed=(end===start&&chain.length>=3);
+    rest.forEach(function(l){ chain.push({l:l,rev:false}); });
+    return {walls:chain,closed:closed};
+  }
+  function toAufmass(){
+    if(!lines.length){ toast("Noch nichts gezeichnet",true); return; }
+    var od=order();
+    ask("Ins Aufma\u00DF \u00FCbernehmen",[{id:"n",l:"Raumname",v:"Skizzenraum",txt:1},{id:"h",l:"Wandh\u00F6he in m",v:"2,50"}],
+      [{id:"ok",t:"Raum anlegen",p:1,fn:function(v){
+        var hmm=Math.round((num(v.h)||2.5)*1000), nm=(v.n||"Skizzenraum").trim()||"Skizzenraum", abz=[], area=0;
+        var waende=od.walls.map(function(w,i){
+          var len=Math.hypot(w.l.b[0]-w.l.a[0],w.l.b[1]-w.l.a[1]);
+          (w.l.op||[]).forEach(function(op){ var a=AufmassStore.newAbz(); a.typ=op.t; a.nm=(op.t==="tuer"?"T\u00FCr":"Fenster")+" (Wand "+(i+1)+")"; a.b_mm=Math.round(op.b*10); a.h_mm=Math.round(op.h*10); abz.push(a); });
+          return {id:AufmassStore.uid(),nm:"Wand "+(i+1),l_mm:Math.round(len*10),h_mm:hmm};
+        });
+        if(od.closed){ var vs=od.walls.map(function(w){ return w.rev?w.l.b:w.l.a; }); for(var i=0;i<vs.length;i++){ var a=vs[i], b=vs[(i+1)%vs.length]; area+=a[0]*b[1]-b[0]*a[1]; } area=Math.abs(area)/2; }
+        var room={id:AufmassStore.uid(),name:nm,typ:"Raum",ebene:r.ebene||"EG",mode:"wand",vobRegel:"18363",waende:waende,decke_mm2:Math.round(area*100),zusatzFlaechen:[],abzuege:abz,bodenBeschichten:false,ausstattung:{heizkoerper:0,steckdosen:0},v2:true};
+        AufmassStore.save(room);
+        toast("Raum \""+nm+"\" angelegt: "+waende.length+" W\u00E4nde"+(abz.length?", "+abz.length+" Abz\u00FCge":"")+(od.closed?", Fl\u00E4che "+(Math.round(area)/10000).toFixed(2).replace(".",",")+" m\u00B2":""));
+      }},{id:"x",t:"Abbrechen"}],
+      "<div style='font-size:13px;color:var(--mut);margin-bottom:8px'>"+od.walls.length+" W\u00E4nde"+(od.closed?" (geschlossener Raum)":" (offen - keine Deckenfl\u00E4che)")+"</div>");
+  }
   function q(id){ return o.querySelector("#"+id); }
+  q("sk2tM").onclick=function(){ tool="meas"; upd(); }; q("sk2tO").onclick=function(){ tool="open"; upd(); }; q("sk2A").onclick=toAufmass;
   q("sk2tD").onclick=function(){ tool="draw"; upd(); }; q("sk2tE").onclick=function(){ tool="erase"; upd(); }; q("sk2tH").onclick=function(){ tool="hand"; upd(); };
   q("sk2G").onclick=function(){ grid=!grid; upd(); }; q("sk2S").onclick=function(){ straight=!straight; upd(); }; q("sk2F").onclick=fit;
   q("sk2U").onclick=function(){ if(!hist.length) return; redo.push(snapshot()); lines=JSON.parse(hist.pop()); upd(); paint(); };
