@@ -8,7 +8,7 @@ function ekGet(){ try{ return JSON.parse(localStorage.getItem("mp_einkauf")||"[]
 function ekSet(v){ try{ localStorage.setItem("mp_einkauf",JSON.stringify(v)); }catch(e){} }
 function mbAufmassFl(){
   var s=0;
-  try{ AufmassStore.getAll().forEach(function(r){ if(r.mode==="gesamt"){ var c=AufmassLogik.berechne(r); s+=(c.wand_netto+c.decke)/1000000; } }); }catch(e){}
+  try{ AufmassStore.getAll().forEach(function(r){ if(r.mode!=="fassade"){ var c=AufmassLogik.berechne(r); s+=(c.wand_netto+c.decke)/1000000; } }); }catch(e){}
   return Math.round(s*100)/100;
 }
 

@@ -38,13 +38,21 @@ function inp(v){ return (v>0) ? mS(v) : ""; }
 
 function allRooms(){ return AufmassStore.getAll(); }
 function byId(id){ return AufmassStore.get(id); }
-function inTab(r){ return S.tab==="fassade" ? r.mode==="fassade" : r.mode==="gesamt"; }
+function inTab(r){ return S.tab==="fassade" ? r.mode==="fassade" : (r.mode==="gesamt" || r.mode==="wand"); }
 function ebeneOf(r){ return r.ebene || "EG"; }
 
 function newRoom(typ, ebene){
   return {
     id: AufmassStore.uid(), name: typ, typ: typ, ebene: ebene, mode: "gesamt",
     vobRegel: "18363", laenge_mm: 0, breite_mm: 0, hoehe_mm: 2500,
+    zusatzFlaechen: [], abzuege: [], bodenBeschichten: false,
+    ausstattung: { heizkoerper: 0, steckdosen: 0 }, v2: true
+  };
+}
+function newRoomWand(ebene){
+  return {
+    id: AufmassStore.uid(), name: "Raum", typ: "Raum", ebene: ebene, mode: "wand",
+    vobRegel: "18363", waende: [{ id: AufmassStore.uid(), nm: "Wand 1", l_mm: 0, h_mm: 2500 }], decke_mm2: 0,
     zusatzFlaechen: [], abzuege: [], bodenBeschichten: false,
     ausstattung: { heizkoerper: 0, steckdosen: 0 }, v2: true
   };
@@ -189,7 +197,7 @@ function renderList(){
   shown.forEach(function(r){
     var o = calc(r);
     sumZu += o.zu;
-    if (r.mode === "gesamt") { sumW += o.c.wand_netto; sumD += o.c.decke; sumSock += o.sockel_mm; sumAb += o.abdeck; }
+    if (r.mode === "gesamt" || r.mode === "wand") { sumW += o.c.wand_netto; sumD += o.c.decke; sumSock += o.sockel_mm; sumAb += o.abdeck; }
   });
 
   var h = "<div class='ph'><div class='am2-ph'><div><h1>Aufmass</h1><div class='am2-psub'>" +
@@ -223,10 +231,12 @@ function renderList(){
   }
   shown.forEach(function(r){
     var o = calc(r);
-    if (r.mode === "gesamt") {
+    if (r.mode === "gesamt" || r.mode === "wand") {
+      var rmTxt = r.mode === "wand" ? ((r.waende || []).length + " Waende &middot; Umfang " + mS(o.c.umfang_mm) + " m") :
+        (mS(r.laenge_mm || 0) + " " + MULT + " " + mS(r.breite_mm || 0) + " m &middot; Hoehe " + mS(r.hoehe_mm || 0) + " m");
       h += "<div class='am2-rc' data-act='open' data-id='" + r.id + "'>" +
         "<div class='am2-rch'><div><span class='am2-rn'>" + esc2(r.name) + "</span> <span class='am2-tag'>" + esc2(ebeneOf(r)) + "</span>" +
-        "<div class='am2-rm'>" + mS(r.laenge_mm || 0) + " " + MULT + " " + mS(r.breite_mm || 0) + " m &middot; Hoehe " + mS(r.hoehe_mm || 0) + " m</div></div>" + ICON.chev + "</div>" +
+        "<div class='am2-rm'>" + rmTxt + "</div></div>" + ICON.chev + "</div>" +
         "<div class='am2-tiles'><div><b>" + aS(o.c.wand_netto) + " m" + SQ + "</b><span>Waende</span></div>" +
         "<div><b>" + aS(o.c.decke) + " m" + SQ + "</b><span>Decke</span></div>" +
         "<div><b>" + mS(o.sockel_mm) + " m</b><span>Sockel</span></div></div>" +
@@ -246,7 +256,8 @@ function renderList(){
     RAUMTYPEN.forEach(function(t){
       h += "<button type='button' class='am2-pill' data-act='room-new' data-id='" + t + "'>" + t + "</button>";
     });
-    h += "<button type='button' class='am2-pill' data-act='room-new' data-id='Raum'>Eigener Name</button></div></div>";
+    h += "<button type='button' class='am2-pill' data-act='room-new' data-id='Raum'>Eigener Name</button></div>" +
+      "<button type='button' class='am2-btn full' style='margin-top:10px' data-act='room-new-w'>" + ICON.plus + " Raum Wand fuer Wand messen</button></div>";
   } else {
     h += "<button type='button' class='am2-btn full' data-act='fas-new'>" + ICON.plus + " Fassade hinzufuegen</button>";
   }
@@ -273,6 +284,21 @@ function renderEditor(id){
     selectF("Raumtyp", "typ", r.typ || r.name, RAUMTYPEN.concat(["Raum"])) +
     "</div><div class='am2-g1'>" + field("Bezeichnung", "name", r.name, "", { text: true }) + "</div>");
 
+  if (r.mode === "wand") {
+    var wr = (r.waende || []).map(function(w){
+      return "<div class='am2-abz'><div class='am2-abzh'>" +
+        "<input class='am2-nm' type='text' data-f='w-nm' data-i='" + w.id + "' placeholder='Wand' value=\"" + esc2(w.nm) + "\">" +
+        "<button type='button' class='am2-ib' aria-label='Loeschen' data-act='w-del' data-id='" + w.id + "'>" + ICON.trash + "</button></div>" +
+        "<div class='am2-g3'>" + field("Laenge m", "w-l", inp(w.l_mm), "", { id: w.id, ph: "0,00" }) +
+        field("Hoehe m", "w-h", inp(w.h_mm), "", { id: w.id, ph: "2,50" }) +
+        calcField("Flaeche", "wfl-" + w.id, aS((w.l_mm || 0) * (w.h_mm || 0)) + " m" + SQ) + "</div></div>";
+    }).join("");
+    h += card("Waende", "Jede Wand einzeln messen, mit eigener Hoehe (z. B. bei Schraegen oder Versaetzen).",
+      wr + "<div class='am2-addrow'>" + addChip("w-add", "Wand") + "</div>");
+    h += card("Decke und Ecken", "", "<div class='am2-g2'>" +
+      field("Deckenflaeche (leer = Schaetzung)", "w-decke", r.decke_mm2 ? dec(r.decke_mm2 / 1000000, 2).replace(".", ",") : "", "m" + SQ, { ph: "0,00" }) +
+      field("Ecken", "ecken", String(r.ecken_anz == null ? 4 : r.ecken_anz), "Stk", {}) + "</div>");
+  } else
   h += card("Masse", "", "<div class='am2-g2'>" +
     field("Laenge", "laenge", inp(r.laenge_mm), "m", { ph: "0,00" }) +
     field("Breite", "breite", inp(r.breite_mm), "m", { ph: "0,00" }) +
@@ -392,6 +418,7 @@ function refresh(r){
     }
   });
   (r.zusatzFlaechen || []).forEach(function(z){ setText("zfl-" + z.id, aS((z.l_mm || 0) * (z.h_mm || 0)) + " m" + SQ); });
+  (r.waende || []).forEach(function(w){ setText("wfl-" + w.id, aS((w.l_mm || 0) * (w.h_mm || 0)) + " m" + SQ); });
   (r.seiten || []).forEach(function(s){ setText("sfl-" + s.id, aS((s.l_mm || 0) * (s.h_mm || 0)) + " m" + SQ); });
   if (r.mode === "fassade") {
     var sok = r.sockel || {};
@@ -422,6 +449,10 @@ function onInput(e){
     case "laenge": r.laenge_mm = toMm(v); break;
     case "breite": r.breite_mm = toMm(v); break;
     case "hoehe": r.hoehe_mm = toMm(v); break;
+    case "w-nm": a = find(r.waende, id); if (a) a.nm = v; break;
+    case "w-l": a = find(r.waende, id); if (a) a.l_mm = toMm(v); break;
+    case "w-h": a = find(r.waende, id); if (a) a.h_mm = toMm(v); break;
+    case "w-decke": r.decke_mm2 = Math.round(num(v) * 1000000); break;
     case "ecken": r.ecken_anz = Math.max(0, parseInt(v, 10) || 0); break;
     case "abz-nm": a = find(r.abzuege, id); if (a) a.nm = v; break;
     case "abz-anz": a = find(r.abzuege, id); if (a) a.anz = Math.max(1, parseInt(v, 10) || 1); break;
@@ -463,6 +494,14 @@ function onClick(e){
     case "room-new":
       var nr = newRoom(id, S.ebene === "Alle" ? "EG" : S.ebene);
       persist(nr); renderEditor(nr.id); return;
+    case "room-new-w":
+      var nw = newRoomWand(S.ebene === "Alle" ? "EG" : S.ebene);
+      persist(nw); renderEditor(nw.id); return;
+    case "w-add":
+      r.waende = r.waende || [];
+      r.waende.push({ id: AufmassStore.uid(), nm: "Wand " + (r.waende.length + 1), l_mm: 0, h_mm: (r.waende.length ? r.waende[r.waende.length - 1].h_mm : 2500) || 2500 });
+      persist(r); renderEditor(r.id); return;
+    case "w-del": r.waende = (r.waende || []).filter(function(x){ return x.id !== id; }); persist(r); renderEditor(r.id); return;
     case "fas-new":
       var nf = newFassade(); persist(nf); renderEditor(nf.id); return;
     case "next":
@@ -519,6 +558,10 @@ function addAbz(r, typ, nm){
   persist(r); renderEditor(r.id);
 }
 function isEmpty(r){
+  if (r.mode === "wand") {
+    var wsum = 0; (r.waende || []).forEach(function(w){ wsum += (w.l_mm || 0); });
+    return wsum === 0 && !(r.abzuege || []).length;
+  }
   if (r.mode === "fassade") {
     var sum = 0; (r.seiten || []).forEach(function(s){ sum += (s.l_mm || 0) * (s.h_mm || 0); });
     return sum === 0 && !(r.abzuege || []).length;
