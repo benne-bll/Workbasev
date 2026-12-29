@@ -111,6 +111,7 @@ function am4Pdf(){
       rooms.map(function(r){
         var c=AufmassLogik.berechne(r), t="";
         if(r.mode==="fassade"){ var h=0; (c.seiten_details||[]).forEach(function(x){ h+=x.gesamt; }); t="Fassade: "+m2(h)+" m&sup2;"; }
+        else if(r.mode==="wand") t=(r.waende||[]).length+" W&auml;nde &middot; W&auml;nde netto "+m2(c.wand_netto)+" m&sup2; &middot; Decke "+m2(c.decke)+" m&sup2;";
         else t="Ma&szlig;e: "+(r.laenge_mm/1000).toFixed(2).replace(".",",")+" &times; "+(r.breite_mm/1000).toFixed(2).replace(".",",")+" &times; "+(r.hoehe_mm/1000).toFixed(2).replace(".",",")+" m &middot; W&auml;nde netto "+m2(c.wand_netto)+" m&sup2; &middot; Decke "+m2(c.decke)+" m&sup2;";
         var ms=(media[r.id]||[]).map(function(x){ return "<img src='"+x.data+"' style='max-width:48%;max-height:240px;border:1px solid #ddd;margin:4px 2px'>"; }).join("");
         return "<div style='margin:12px 0;page-break-inside:avoid'><h3 style='margin:0 0 4px'>"+am4Esc(r.name||"Raum")+" <small style='color:#888'>"+am4Esc(r.ebene||"")+"</small></h3><div style='font-size:13px'>"+t+"</div>"+ms+"</div>";
