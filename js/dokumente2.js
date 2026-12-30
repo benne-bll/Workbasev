@@ -1,129 +1,156 @@
 /* ============================================================
-   WORKBASE - gemeinsamer Dokumenten-Renderer + Angebotsannahme
-   Wird nach Design-/Dokumentmodulen geladen. Nutzt bestehende
-   BOLLER-Vorlagen und Datenmodelle; keine Migration erforderlich.
+   WORKBASE - einheitliche Dokumentvorschau und Angebotsannahme
+   Nutzt fuer Angebot und Vorschau dieselbe BOLLER-HTML-Vorlage.
    ============================================================ */
-(function(){
-  var wbOldOpenPDF = window.openPDF;
-  var wbOldAngOpenSig = window.angOpenSig;
-  var wbOldAngPDF = window.angPDF;
+(function () {
+  var oldOpenPDF = window.openPDF;
+  var oldAngOpenSig = window.angOpenSig;
 
-  function wbStripToolbar(html){
-    return String(html||"").replace(/<div class=["']tb["']>[\\s\\S]*?<\\/div>/i,"");
+  function stripToolbar(html) {
+    return String(html || "").replace(/<div\\b[^>]*class=(["'])tb\\1[^>]*>[\\s\\S]*?<\\/div>/i, "");
   }
-  function wbShowDocument(html,title){
-    var modal=document.getElementById("pdf-modal");
-    var frame=document.getElementById("pdf-modal-frame");
-    var heading=document.getElementById("pdf-modal-title");
-    if(!modal||!frame){ if(wbOldOpenPDF) return wbOldOpenPDF(wbStripToolbar(html),title); return; }
-    frame.srcdoc=wbStripToolbar(html);
-    if(heading) heading.textContent=title||"Dokumentvorschau";
+
+  function showDocument(html, title) {
+    var modal = document.getElementById("pdf-modal");
+    var frame = document.getElementById("pdf-modal-frame");
+    var heading = document.getElementById("pdf-modal-title");
+    if (!modal || !frame) {
+      if (oldOpenPDF) return oldOpenPDF(stripToolbar(html), title);
+      return;
+    }
+    frame.srcdoc = stripToolbar(html);
+    if (heading) heading.textContent = title || "Dokumentvorschau";
     modal.classList.add("open");
   }
-  // Einziger Einstieg für fertige Dokumente: Drucksteuerung bleibt in der App-Leiste.
-  window.openPDF=function(html,title){ wbShowDocument(html,title); };
-  var printBtn=document.getElementById("pdf-modal-print");
-  if(printBtn) printBtn.onclick=function(){
-    var frame=document.getElementById("pdf-modal-frame");
-    try{ if(frame&&frame.contentWindow) frame.contentWindow.print(); }
-    catch(e){ if(typeof toast==="function") toast("Druckvorschau konnte nicht geöffnet werden.",true); }
-  };
-  var backBtn=document.getElementById("pdf-modal-back");
-  if(backBtn) backBtn.onclick=function(){ var m=document.getElementById("pdf-modal"); if(m)m.classList.remove("open"); };
 
-  function wbCapture(run){
-    var html="", old=window.openPDF;
-    window.openPDF=function(h){ html=h; };
-    try{ run(); }catch(e){ html="<html><body><p>Dokument konnte nicht aufgebaut werden: "+String(e.message||e)+"</p></body></html>"; }
-    window.openPDF=old;
-    return wbStripToolbar(html);
-  }
-  function wbOfferHtml(a){
-    return wbCapture(function(){
-      if(typeof _angPDF_alt==="function") _angPDF_alt(a);
-      else if(wbOldAngPDF) wbOldAngPDF(a);
-    });
-  }
-  function wbInvoiceHtml(r){
-    return wbCapture(function(){ if(typeof rechPDF==="function") rechPDF(r); });
-  }
-  function wbIframeDoc(html){
-    var safe=String(html||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-    return "<iframe title='Dokumentvorschau' class='wb-document-preview' srcdoc=\""+safe+"\" style='display:block;width:100%;height:72vh;min-height:520px;border:0;border-radius:12px;background:#fff'></iframe>";
-  }
-
-  // Vorschau und PDF verwenden dieselbe vollständige HTML-Dokumentvorlage.
-  window.buildAngVorschauInline=function(a){
-    return wbIframeDoc(wbOfferHtml(a));
+  // Die Bedienleiste liegt ausserhalb des eigentlichen Dokuments.
+  window.openPDF = function (html, title) {
+    showDocument(html, title);
   };
 
-  // Kundenunterschrift: Zustimmung und Signatur werden am Angebot gespeichert.
-  window.angOpenSig=function(){
-    if(wbOldAngOpenSig) wbOldAngOpenSig();
-    else if(typeof mo==="function") mo("m-sig");
-    setTimeout(function(){
-      var cv=document.getElementById("sigCanvas");
-      var save=document.getElementById("sigSaveBtn");
-      var clear=document.getElementById("sigClearBtn");
-      var cancel=document.getElementById("sigCancelBtn");
-      var modal=document.getElementById("m-sig");
-      if(!cv||!save) return;
-      var title=modal&&modal.querySelector("h2");
-      if(title) title.textContent="Angebot annehmen";
-      var intro=modal&&modal.querySelector("p");
-      if(intro) intro.textContent="Der Kunde bestätigt die Annahme des Angebots mit seiner Unterschrift.";
-      var note=document.getElementById("wbSigConsent");
-      if(!note&&modal){
-        note=document.createElement("p"); note.id="wbSigConsent";
-        note.style.cssText="font-size:12px;line-height:1.45;color:var(--mut);margin:0 0 10px";
-        note.textContent="Ich nehme das vorliegende Angebot einschließlich der aufgeführten Leistungen und Preise an.";
-        var canvasWrap=cv.parentNode; if(canvasWrap&&canvasWrap.parentNode) canvasWrap.parentNode.insertBefore(note,canvasWrap);
+  var printButton = document.getElementById("pdf-modal-print");
+  if (printButton) printButton.onclick = function () {
+    var frame = document.getElementById("pdf-modal-frame");
+    try {
+      if (frame && frame.contentWindow) frame.contentWindow.print();
+    } catch (e) {
+      if (typeof toast === "function") toast("Druckvorschau konnte nicht geöffnet werden.", true);
+    }
+  };
+  var backButton = document.getElementById("pdf-modal-back");
+  if (backButton) backButton.onclick = function () {
+    var modal = document.getElementById("pdf-modal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  function offerDocumentHTML(a) {
+    if (!a || typeof buildAngVorschauInline !== "function" ||
+        typeof _bWrap !== "function" || typeof _bCSS !== "function") {
+      return "<!doctype html><html lang='de'><meta charset='utf-8'><body><p>Das Angebot konnte nicht aufgebaut werden.</p></body></html>";
+    }
+    // buildAngVorschauInline liefert den Dokumentinhalt; _bWrap ergänzt
+    // exakt dieselben aktiven Briefpapier-CSS-Regeln wie der PDF-Renderer.
+    var body = buildAngVorschauInline(a);
+    return _bWrap(_bCSS(), "", body, "Angebot " + (a.nummer || ""));
+  }
+
+  function iframeDocument(html) {
+    var safe = String(html || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return "<iframe title='Angebotsvorschau' class='wb-document-preview' srcdoc=\"" +
+      safe + "\" style='display:block;width:100%;height:72vh;min-height:520px;border:0;border-radius:12px;background:#fff'></iframe>";
+  }
+
+  // Vorschau und PDF greifen auf dieselbe HTML-Erzeugung zurück.
+  window.buildAngVorschauInline = function (a) {
+    return iframeDocument(offerDocumentHTML(a));
+  };
+
+  // Auch der PDF-Aufruf nutzt den identischen Dokumentinhalt, ohne App-Buttons.
+  window.angPDF = function (a) {
+    if (!a) {
+      if (typeof toast === "function") toast("Kein Angebot", true);
+      return;
+    }
+    if (typeof a2Flush === "function" && window.ANG && ANG.current && ANG.current.id === a.id) {
+      a2Flush();
+    }
+    showDocument(offerDocumentHTML(a), "Angebot " + (a.nummer || ""));
+  };
+
+  // Digitale Annahme durch den Kunden vor Ort.
+  window.angOpenSig = function () {
+    if (oldAngOpenSig) oldAngOpenSig();
+    else if (typeof mo === "function") mo("m-sig");
+
+    setTimeout(function () {
+      var canvas = document.getElementById("sigCanvas");
+      var save = document.getElementById("sigSaveBtn");
+      var cancel = document.getElementById("sigCancelBtn");
+      var modal = document.getElementById("m-sig");
+      if (!canvas || !save) return;
+
+      var heading = modal && modal.querySelector("h2");
+      if (heading) heading.textContent = "Angebot annehmen";
+      var intro = modal && modal.querySelector("p");
+      if (intro) intro.textContent = "Der Kunde bestätigt die Annahme des vorliegenden Angebots mit seiner Unterschrift.";
+
+      var consent = document.getElementById("wbSigConsent");
+      if (!consent && modal) {
+        consent = document.createElement("p");
+        consent.id = "wbSigConsent";
+        consent.style.cssText = "font-size:13px;line-height:1.5;color:var(--mut);margin:0 0 12px";
+        consent.textContent = "Ich nehme das vorliegende Angebot einschließlich der aufgeführten Leistungen und Preise an.";
+        var wrap = canvas.parentNode;
+        if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(consent, wrap);
       }
-      // Bestehenden Clear-Handler beibehalten: Er berücksichtigt die iOS-DPR-Skalierung des Canvas.
-      if(cancel) cancel.onclick=function(){ if(typeof mc==="function")mc("m-sig"); };
-      save.onclick=function(){
-        var a=window.ANG&&ANG.current;
-        if(!a){ if(typeof toast==="function")toast("Kein Angebot geöffnet.",true); return; }
-        if(!cv._has){ if(typeof toast==="function")toast("Bitte zuerst unterschreiben.",true); return; }
-        a.unterschrift=cv.toDataURL("image/png");
-        a.unterschriftAm=new Date().toISOString();
-        a.unterschriftVon=a.kundeName||"Kunde";
-        a.annahmeText="Ich nehme das vorliegende Angebot einschließlich der aufgeführten Leistungen und Preise an.";
-        a.status="angenommen";
-        if(typeof a2Flush==="function") a2Flush();
-        else if(typeof angSave==="function") angSave();
-        if(typeof mc==="function")mc("m-sig");
-        if(typeof toast==="function")toast("Angebot digital angenommen und gespeichert.");
-        if(typeof renderAngEditor==="function")renderAngEditor();
+
+      if (save.dataset.wbBound === "1") return;
+      save.dataset.wbBound = "1";
+      save.onclick = function () {
+        var a = window.ANG && ANG.current;
+        if (!a) {
+          if (typeof toast === "function") toast("Kein Angebot geöffnet.", true);
+          return;
+        }
+        if (!canvas._has) {
+          if (typeof toast === "function") toast("Bitte zuerst unterschreiben.", true);
+          return;
+        }
+        a.unterschrift = canvas.toDataURL("image/png");
+        a.unterschriftAm = new Date().toISOString();
+        a.unterschriftVon = a.kundeName || "Kunde";
+        a.annahmeText = "Ich nehme das vorliegende Angebot einschließlich der aufgeführten Leistungen und Preise an.";
+        a.status = "angenommen";
+        if (typeof a2Flush === "function") a2Flush();
+        else if (typeof angSave === "function") angSave();
+        if (typeof mc === "function") mc("m-sig");
+        if (typeof toast === "function") toast("Angebot digital angenommen und gespeichert.");
+        if (typeof renderAngEditor === "function") renderAngEditor();
       };
-    },350);
+      if (cancel) cancel.onclick = function () {
+        if (typeof mc === "function") mc("m-sig");
+      };
+    }, 350);
   };
 
-  // Unterschrift wird als Kundenunterschrift rechts dargestellt, nicht beim Auftragnehmer.
-  window._bSig=function(inhaber,kunde,sig){
-    var datum=window.ANG&&ANG.current&&ANG.current.unterschriftAm
-      ?new Date(ANG.current.unterschriftAm).toLocaleDateString("de-DE"):"";
-    var accepted=sig?"<div style='height:50px;display:flex;align-items:flex-end'><img alt='Kundenunterschrift' src='"+sig+"' style='max-height:48px;max-width:100%;object-fit:contain'></div>":"<div style='height:50px'></div>";
-    return "<div class='sig wb-signatures'><div><div style='height:50px'></div><div class='sigl'>Ort, Datum · "+(typeof esc==="function"?esc(inhaber||"Auftragnehmer"):inhaber||"Auftragnehmer")+"</div></div><div>"+accepted+"<div class='sigl'>"+(typeof esc==="function"?esc(kunde||"Auftraggeber"):kunde||"Auftraggeber")+(datum?" · angenommen am "+datum:" · Kundenunterschrift")+"</div></div></div>";
+  // Die gespeicherte Unterschrift erscheint auf der Auftraggeber-Seite.
+  window._bSig = function (inhaber, kunde, sig) {
+    var date = window.ANG && ANG.current && ANG.current.unterschriftAm
+      ? new Date(ANG.current.unterschriftAm).toLocaleDateString("de-DE") : "";
+    var customerSignature = sig
+      ? "<div style='height:50px;display:flex;align-items:flex-end'><img alt='Kundenunterschrift' src='" +
+        sig + "' style='max-height:48px;max-width:100%;object-fit:contain'></div>"
+      : "<div style='height:50px'></div>";
+    return "<div class='sig wb-signatures'><div><div style='height:50px'></div><div class='sigl'>Ort, Datum · " +
+      (typeof esc === "function" ? esc(inhaber || "Auftragnehmer") : (inhaber || "Auftragnehmer")) +
+      "</div></div><div>" + customerSignature + "<div class='sigl'>" +
+      (typeof esc === "function" ? esc(kunde || "Auftraggeber") : (kunde || "Auftraggeber")) +
+      (date ? " · angenommen am " + date : " · Kundenunterschrift") +
+      "</div></div></div>";
   };
 
-  // Angebots-PDF bleibt in der bestehenden Nummern-/Speicherlogik, öffnet aber
-  // die bereinigte Dokumentansicht ohne eingebetteten Druckbutton.
-  window.angPDF=function(a){
-    if(!a){ if(typeof toast==="function")toast("Kein Angebot",true); return; }
-    if(typeof a2Flush==="function" && window.ANG && ANG.current && ANG.current.id===a.id) a2Flush();
-    if(wbOldAngPDF) wbOldAngPDF(a);
-  };
-
-  // Vorschau-Modal erhält dieselbe A4-Seite wie der PDF-Export.
-  var previewPrint=document.getElementById("prevPrint");
-  if(previewPrint) previewPrint.onclick=function(){
-    var frame=document.querySelector("#prevContent iframe");
-    try{ if(frame&&frame.contentWindow) frame.contentWindow.print(); }catch(e){}
-  };
-  var previewClose=document.getElementById("prevCl");
-  if(previewClose) previewClose.onclick=function(){ if(typeof mc==="function")mc("m-prev"); };
-  var style=document.createElement("style");
-  style.textContent=".wb-document-preview{box-shadow:0 2px 14px rgba(0,0,0,.12)}#prevContent{overflow:auto;max-height:74vh;background:#e9e9e7;padding:8px;border-radius:14px}#pdf-modal-frame{background:#fff}#pdf-modal-bar{display:flex;align-items:center;gap:10px}#pdf-modal-title{flex:1;min-width:0}";
+  var style = document.createElement("style");
+  style.textContent = ".wb-document-preview{box-shadow:0 2px 14px rgba(0,0,0,.12)}#prevContent{overflow:auto;max-height:74vh;background:#e9e9e7;padding:8px;border-radius:14px}#pdf-modal-frame{display:block;width:100%;height:calc(100vh - 64px);border:0;background:#fff}#pdf-modal-bar{display:flex;align-items:center;gap:10px}#pdf-modal-title{flex:1;min-width:0}";
   document.head.appendChild(style);
 })();
