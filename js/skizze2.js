@@ -26,7 +26,7 @@ am4Sketch=function(r,done,edit){
   o.innerHTML="<div id='sk2Bar' style='display:flex;gap:6px;align-items:center;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--bdr);overflow-x:auto;-webkit-overflow-scrolling:touch'>"+
     btn("sk2X","\u2715","Schliessen")+btn("sk2U","\u21B6","Rueckgaengig")+btn("sk2R","\u21B7","Wiederholen")+
     "<span style='width:1px;height:26px;background:var(--bdr);margin:0 2px'></span>"+
-    btn("sk2tD","\u270E","Zeichnen")+btn("sk2tE","\u232B","Radierer")+btn("sk2tH","\u270B","Verschieben")+btn("sk2tM","\u2194","Wandlaenge eingeben")+btn("sk2tO","\u25AF","Tuer / Fenster")+
+    btn("sk2tD","\u270E","Zeichnen")+btn("sk2tE","\u232B","Radierer")+btn("sk2tH","\u270B","Verschieben")+btn("sk2tM","\u2194","Wandlaenge eingeben")+btn("sk2tO","\u25AF","Tuer / Fenster")+btn("sk2tN","\u2302","Nische")+
     "<span style='width:1px;height:26px;background:var(--bdr);margin:0 2px'></span>"+
     btn("sk2G","\u25A6","Raster")+btn("sk2S","\u2571","Linien begradigen")+btn("sk2F","\u25CE","Alles zeigen")+
     "<button type='button' id='sk2A' style='margin-left:auto;height:40px;border-radius:10px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap'>Ins Aufma\u00DF</button>"+
@@ -55,7 +55,7 @@ am4Sketch=function(r,done,edit){
       for(var y=y0;y<=y1;y+=step){ var mj=(Math.round(y/step)%5===0); c.strokeStyle=mj?"#d9d6d0":"#efede9"; var sy=Math.round(y*v.k+v.oy)+.5; c.beginPath(); c.moveTo(0,sy); c.lineTo(w,sy); c.stroke(); }
     }
     c.lineCap="round"; c.lineJoin="round"; c.strokeStyle="#1b1b1b"; c.lineWidth=opt.lw||3;
-    lines.forEach(function(l){ var a=S(l.a), b=S(l.b); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); });
+    lines.forEach(function(l){ var a=S(l.a), b=S(l.b); c.strokeStyle=l.nische?"#7c3aed":"#1b1b1b"; c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); });
     lines.forEach(function(l){
       (l.op||[]).forEach(function(op){
         var a=S(l.a), b=S(l.b), pl=Math.hypot(b[0]-a[0],b[1]-a[1]); if(!pl) return;
@@ -83,7 +83,7 @@ am4Sketch=function(r,done,edit){
 
   function upd(){
     function on(id,v){ var e=o.querySelector("#"+id); e.style.background=v?"var(--tint)":"var(--card)"; e.style.borderColor=v?"var(--acc)":"var(--bdr)"; }
-    on("sk2tD",tool==="draw"); on("sk2tE",tool==="erase"); on("sk2tH",tool==="hand"); on("sk2tM",tool==="meas"); on("sk2tO",tool==="open"); on("sk2G",grid); on("sk2S",straight);
+    on("sk2tD",tool==="draw"); on("sk2tE",tool==="erase"); on("sk2tH",tool==="hand"); on("sk2tM",tool==="meas"); on("sk2tO",tool==="open"); on("sk2tN",tool==="nis"); on("sk2G",grid); on("sk2S",straight);
     o.querySelector("#sk2U").style.opacity=hist.length?1:.35; o.querySelector("#sk2R").style.opacity=redo.length?1:.35;
   }
 
@@ -145,7 +145,7 @@ am4Sketch=function(r,done,edit){
     if(gest) return;
     var panOnly=(tool==="hand")||(e.pointerType==="touch"&&penSeen);
     if(panOnly){ cur={pan:true,sx:p[0],sy:p[1],ox:view.ox,oy:view.oy}; return; }
-    if(tool==="meas"||tool==="open"){ cur={tap:true,sx:p[0],sy:p[1]}; return; }
+    if(tool==="meas"||tool==="open"||tool==="nis"){ cur={tap:true,sx:p[0],sy:p[1]}; return; }
     if(tool==="erase"){ cur={erase:true}; erase(wd(p[0],p[1])); return; }
     cur={pts:[wd(p[0],p[1])]};
   });
@@ -209,6 +209,14 @@ am4Sketch=function(r,done,edit){
       ask("Wandl\u00E4nge",[{id:"l",l:"L\u00E4nge in m",v:(Math.round(len)/100).toFixed(2).replace(".",",")}],[{id:"ok",t:"\u00DCbernehmen",p:1,fn:function(v){ var n=num(v.l)*100; if(n<10){ toast("Bitte L\u00E4nge in m eingeben",true); return; } setLen(l,n); }},{id:"x",t:"Abbrechen"}]);
       return;
     }
+    if(tool==="nis"){
+      var nb=[{id:"ok",t:"Als Nische markieren",p:1,fn:function(v){ var h=num(v.h)*100; if(h<50){ toast("Nischenh\u00F6he in m eingeben",true); return; } push(); l.nische={h:h}; paint(); }}];
+      if(l.nische) nb.push({id:"del",t:"Markierung entfernen",red:1,fn:function(){ push(); delete l.nische; paint(); }});
+      nb.push({id:"x",t:"Abbrechen"});
+      ask("Nische",[{id:"h",l:"H\u00F6he der Nische in m (bis Sturz)",v:l.nische?(l.nische.h/100).toFixed(2).replace(".",","):"2,50"}],nb,
+        "<div style='font-size:13px;color:var(--mut);margin-bottom:8px'>Tippe die R\u00FCckwand der Nische an. Die beiden angrenzenden W\u00E4nde werden als Laibungen \u00FCbernommen, \u00FCber der \u00D6ffnung entsteht ein Sturzstreifen.</div>");
+      return;
+    }
     var dl=Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1])||1, t=((p[0]-l.a[0])*(l.b[0]-l.a[0])+(p[1]-l.a[1])*(l.b[1]-l.a[1]))/(dl*dl);
     var ex=null; (l.op||[]).forEach(function(op){ if(Math.abs(op.pos-t)*dl<op.b/2+15) ex=op; });
     var typ=ex?ex.t:"tuer";
@@ -241,20 +249,25 @@ am4Sketch=function(r,done,edit){
     ask("Ins Aufma\u00DF \u00FCbernehmen",[{id:"n",l:"Raumname",v:"Skizzenraum",txt:1},{id:"h",l:"Wandh\u00F6he in m",v:"2,50"}],
       [{id:"ok",t:"Raum anlegen",p:1,fn:function(v){
         var hmm=Math.round((num(v.h)||2.5)*1000), nm=(v.n||"Skizzenraum").trim()||"Skizzenraum", abz=[], area=0;
+        var N=od.walls.length, role={}, zf=[], nn=0;
+        od.walls.forEach(function(w,i){ if(w.l.nische){ role[i]={r:"back",h:w.l.nische.h}; var pi=od.closed?(i+N-1)%N:i-1, ni=od.closed?(i+1)%N:i+1; if(pi>=0&&!role[pi]) role[pi]={r:"s1",h:w.l.nische.h}; if(ni<N&&ni!==pi&&!role[ni]) role[ni]={r:"s2",h:w.l.nische.h}; } });
         var waende=od.walls.map(function(w,i){
-          var len=Math.hypot(w.l.b[0]-w.l.a[0],w.l.b[1]-w.l.a[1]);
-          (w.l.op||[]).forEach(function(op){ var a=AufmassStore.newAbz(); a.typ=op.t; a.nm=(op.t==="tuer"?"T\u00FCr":"Fenster")+" (Wand "+(i+1)+")"; a.b_mm=Math.round(op.b*10); a.h_mm=Math.round(op.h*10); abz.push(a); });
-          return {id:AufmassStore.uid(),nm:"Wand "+(i+1),l_mm:Math.round(len*10),h_mm:hmm};
+          var len=Math.hypot(w.l.b[0]-w.l.a[0],w.l.b[1]-w.l.a[1]), ro=role[i], isN=!!ro;
+          (w.l.op||[]).forEach(function(op){ var a=AufmassStore.newAbz(); a.typ=op.t; a.nm=(op.t==="tuer"?"T\u00FCr":"Fenster")+" (Wand "+(i+1)+")"; a.b_mm=Math.round(op.b*10); a.h_mm=Math.round(op.h*10); if(isN) a.grp="Nische"; abz.push(a); });
+          var o={id:AufmassStore.uid(),nm:"Wand "+(i+1),l_mm:Math.round(len*10),h_mm:hmm};
+          if(isN){ nn++; o.grp="Nische"; o.h_mm=Math.round(ro.h*10); o.nm=ro.r==="back"?"Nische R\u00FCckwand":(ro.r==="s1"?"Nische Laibung 1":"Nische Laibung 2");
+            if(ro.r==="back"&&hmm-o.h_mm>0) zf.push({id:AufmassStore.uid(),nm:"Sturz Nische",l_mm:Math.round(len*10),h_mm:hmm-o.h_mm}); }
+          return o;
         });
         if(od.closed){ var vs=od.walls.map(function(w){ return w.rev?w.l.b:w.l.a; }); for(var i=0;i<vs.length;i++){ var a=vs[i], b=vs[(i+1)%vs.length]; area+=a[0]*b[1]-b[0]*a[1]; } area=Math.abs(area)/2; }
-        var room={id:AufmassStore.uid(),name:nm,typ:"Raum",ebene:r.ebene||"EG",mode:"wand",vobRegel:"18363",waende:waende,decke_mm2:Math.round(area*100),zusatzFlaechen:[],abzuege:abz,bodenBeschichten:false,ausstattung:{heizkoerper:0,steckdosen:0},v2:true};
+        var room={id:AufmassStore.uid(),name:nm,typ:"Raum",ebene:r.ebene||"EG",mode:"wand",vobRegel:"18363",waende:waende,decke_mm2:Math.round(area*100),zusatzFlaechen:zf,abzuege:abz,bodenBeschichten:false,ausstattung:{heizkoerper:0,steckdosen:0},v2:true};
         AufmassStore.save(room);
-        toast("Raum \""+nm+"\" angelegt: "+waende.length+" W\u00E4nde"+(abz.length?", "+abz.length+" Abz\u00FCge":"")+(od.closed?", Fl\u00E4che "+(Math.round(area)/10000).toFixed(2).replace(".",",")+" m\u00B2":""));
+        toast("Raum \""+nm+"\" angelegt: "+waende.length+" W\u00E4nde"+(abz.length?", "+abz.length+" Abz\u00FCge":"")+(nn?", Nische mit Sturz":"")+(od.closed?", Fl\u00E4che "+(Math.round(area)/10000).toFixed(2).replace(".",",")+" m\u00B2":""));
       }},{id:"x",t:"Abbrechen"}],
       "<div style='font-size:13px;color:var(--mut);margin-bottom:8px'>"+od.walls.length+" W\u00E4nde"+(od.closed?" (geschlossener Raum)":" (offen - keine Deckenfl\u00E4che)")+"</div>");
   }
   function q(id){ return o.querySelector("#"+id); }
-  q("sk2tM").onclick=function(){ tool="meas"; upd(); }; q("sk2tO").onclick=function(){ tool="open"; upd(); }; q("sk2A").onclick=toAufmass;
+  q("sk2tM").onclick=function(){ tool="meas"; upd(); }; q("sk2tN").onclick=function(){ tool="nis"; upd(); }; q("sk2tO").onclick=function(){ tool="open"; upd(); }; q("sk2A").onclick=toAufmass;
   q("sk2tD").onclick=function(){ tool="draw"; upd(); }; q("sk2tE").onclick=function(){ tool="erase"; upd(); }; q("sk2tH").onclick=function(){ tool="hand"; upd(); };
   q("sk2G").onclick=function(){ grid=!grid; upd(); }; q("sk2S").onclick=function(){ straight=!straight; upd(); }; q("sk2F").onclick=fit;
   q("sk2U").onclick=function(){ if(!hist.length) return; redo.push(snapshot()); lines=JSON.parse(hist.pop()); upd(); paint(); };
