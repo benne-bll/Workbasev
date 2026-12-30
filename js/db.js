@@ -277,7 +277,7 @@ var RENDERS = {
   a: function(){ renderAngebote(); },
   r: function(){ renderRechnungen(); },
   kat: function(){ renderKatalog(); },
-  am: function(){ renderAufmass(); },
+  am: function(){ navTo("am2"); },
   am2: function(){ renderAufmass2(); },
   n: function(){ renderNotizen(); },
   set: function(){ renderSettings(); },

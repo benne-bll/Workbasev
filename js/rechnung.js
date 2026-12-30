@@ -1523,7 +1523,7 @@ var e=function(id,fn){ var b=el(id); if(b) b.onclick=fn; };
 e("dNK",  function(){ oKunde(); });
 e("dNA",  function(){ oAngNeu(); });
 e("dNR",  function(){ oRechNeu(); });
-e("dNAM", function(){ navTo("am"); });
+e("dNAM", function(){ navTo("am2"); });
 e("dSet", function(){ openSettings(); });
 e("dBak", function(){ openBackup(); });
 
