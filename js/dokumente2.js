@@ -79,10 +79,7 @@
         note.textContent="Ich nehme das vorliegende Angebot einschließlich der aufgeführten Leistungen und Preise an.";
         var canvasWrap=cv.parentNode; if(canvasWrap&&canvasWrap.parentNode) canvasWrap.parentNode.insertBefore(note,canvasWrap);
       }
-      if(clear) clear.onclick=function(){
-        var ctx=cv.getContext("2d"); if(ctx)ctx.clearRect(0,0,cv.width,cv.height);
-        cv._has=false; var ph=document.getElementById("sigPh"); if(ph)ph.style.display="block";
-      };
+      // Bestehenden Clear-Handler beibehalten: Er berücksichtigt die iOS-DPR-Skalierung des Canvas.
       if(cancel) cancel.onclick=function(){ if(typeof mc==="function")mc("m-sig"); };
       save.onclick=function(){
         var a=window.ANG&&ANG.current;
