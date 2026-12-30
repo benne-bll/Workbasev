@@ -5,9 +5,10 @@
 (function () {
   var oldOpenPDF = window.openPDF;
   var oldAngOpenSig = window.angOpenSig;
+  var oldBuildAngPreview = window.buildAngVorschauInline;
 
   function stripToolbar(html) {
-    return String(html || "").replace(/<div\\b[^>]*class=(["'])tb\\1[^>]*>[\\s\\S]*?<\\/div>/i, "");
+    return String(html || "").replace(/<div\b[^>]*class=(["\x27])tb\1[^>]*>[\s\S]*?<\/div>/i, "");
   }
 
   function showDocument(html, title) {
@@ -44,13 +45,13 @@
   };
 
   function offerDocumentHTML(a) {
-    if (!a || typeof buildAngVorschauInline !== "function" ||
+    if (!a || typeof oldBuildAngPreview !== "function" ||
         typeof _bWrap !== "function" || typeof _bCSS !== "function") {
       return "<!doctype html><html lang='de'><meta charset='utf-8'><body><p>Das Angebot konnte nicht aufgebaut werden.</p></body></html>";
     }
     // buildAngVorschauInline liefert den Dokumentinhalt; _bWrap ergänzt
     // exakt dieselben aktiven Briefpapier-CSS-Regeln wie der PDF-Renderer.
-    var body = buildAngVorschauInline(a);
+    var body = oldBuildAngPreview(a);
     return _bWrap(_bCSS(), "", body, "Angebot " + (a.nummer || ""));
   }
 
