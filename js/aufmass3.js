@@ -16,7 +16,9 @@ function am3Lines(r){
     add("Fensterlaibungen","m2",m2((lm.laib_m2||0)*1000000),"laibung");
     add("Geb\u00E4udeecken","m",Math.round(ecken/10)/100,"ecke");
   } else {
-    add("W\u00E4nde streichen","m2",m2(c.wand_netto),"wand");
+    var nis=0; (r.waende||[]).forEach(function(w){ if(w.grp==="Nische") nis+=(w.l_mm||0)*(w.h_mm||0); }); (r.abzuege||[]).forEach(function(a){ if(a.grp==="Nische") nis-=(a.b_mm||0)*(a.h_mm||0)*(a.anz||1); }); nis=Math.max(0,nis);
+    add("W\u00E4nde streichen","m2",m2(Math.max(0,c.wand_netto-nis)),"wand");
+    add("Nische spachteln","m2",m2(nis),"spachtel");
     add("Decke streichen","m2",m2(c.decke),"decke");
     if(r.bodenBeschichten) add("Boden beschichten","m2",m2(c.boden),"boden");
   }
