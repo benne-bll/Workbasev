@@ -984,7 +984,7 @@ if(inp) inp.addEventListener("keydown", function(e){ if(e.key === "Enter") finis
 SWIPE NAVIGATION
 ================================================================ */
 (function(){
-var mainTabs = ['d', 'k', 'p', 'a', 'r', 'kat', 'am', 'n', 'zeit', 'mat', 'ger', 'txt'];
+var mainTabs = ['d', 'k', 'p', 'a', 'mehr'];
 var tx=0, ty=0, swiping=false, THRESH=60;
 
 document.addEventListener("touchstart",function(e){
