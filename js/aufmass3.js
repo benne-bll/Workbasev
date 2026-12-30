@@ -34,7 +34,8 @@ function am3Inject(){
   var sb=host.querySelector(".sb")||host; var b=document.createElement("button");
   b.id="am3Btn"; b.className="btn bp"; b.style.cssText="width:100%;margin:10px 0"; b.textContent="Angebot aus Aufma\u00DF erstellen";
   b.onclick=function(){ var rooms=am3Rooms(); AM3.sel={}; rooms.forEach(function(r){ AM3.sel[r.id]=am3Lines(r).length>0; }); AM3.open=true; am3Sheet(); };
-  sb.insertBefore(b,sb.firstChild);
+  var ph=host.querySelector(".ph");
+  if(ph){ b.style.cssText="width:calc(100% - 32px);margin:12px 16px 0"; ph.parentNode.insertBefore(b,ph.nextSibling); } else sb.insertBefore(b,sb.firstChild);
 }
 (function(){
   var _r=renderAufmass2;

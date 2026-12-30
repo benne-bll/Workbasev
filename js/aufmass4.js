@@ -125,6 +125,6 @@ function am4Pdf(){
 function am4Inject(){
   var host=document.getElementById("s-am2"); if(!host || host.querySelector("#am4Pdf") || host.querySelector("[data-act='back']")) return;
   var first=host.querySelector("#am3Btn"); if(!first) return;
-  var b=document.createElement("button"); b.id="am4Pdf"; b.className="btn bg2"; b.style.cssText="width:100%;margin:0 0 10px"; b.textContent="Aufma\u00DFprotokoll als PDF";
+  var b=document.createElement("button"); b.id="am4Pdf"; b.className="btn bg2"; b.style.cssText=(first.style.width.indexOf("calc")>=0?"width:calc(100% - 32px);margin:10px 16px 0":"width:100%;margin:0 0 10px"); b.textContent="Aufma\u00DFprotokoll als PDF";
   b.onclick=am4Pdf; first.parentNode.insertBefore(b,first.nextSibling);
 }
