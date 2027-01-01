@@ -159,7 +159,7 @@ function dzSample(kind){
     }
   }catch(e){ cap="<p>Vorschau-Fehler: "+esc(e.message)+"</p>"; }
   openPDF=old;
-  return cap.replace(/<div class=["']tb["']>.*?<\/div>/,"");
+  return cap.replace(/<div class='fabpdf'>.*?<\/div>/,"");
 }
 function dzRefreshPrev(){
   var f=el("dzFrame"); if(!f) return;
@@ -297,3 +297,87 @@ function brfBind(host){
   on("bDl",function(){ var id=BRF.sheet.id; iosConfirm("Brief l\u00F6schen?",function(){ brfSave(brfList().filter(function(y){ return y.id!==id; })); BRF.sheet=null; renderBriefe(); }); });
 }
 RENDERS["brf"]=renderBriefe;
+
+// ============================================================
+// DOKUMENT-LAYOUT nach Base-Vorlage (Empfaenger links, Meta rechts, Raum-Leisten,
+// Zwischensummen, Kundenunterschrift, saubere Vorschau)
+// ============================================================
+var DC = { meta:"", ang:false, cur:null };
+
+_bHeader=function(typ,meta){
+  var t=dzTpl(), lg=dzLogoHtml(t), L=t.logoPos==="links";
+  DC.meta=meta||"";
+  var ty=typ?"<div class='hty'>"+typ+"</div>":"";
+  if(t.stil==="klassisch")
+    return "<div class='hk'><div class='hkl'>"+lg+"</div><div class='hkline'></div>"+(typ?"<div class='hkty'>"+typ+"</div>":"")+"</div>";
+  var cls=t.stil==="band"?"hb":"hh";
+  return "<div class='"+cls+"'>"+(L?"<div class='hlg'>"+lg+"</div>"+ty:ty+"<div class='hlg'>"+lg+"</div>")+"</div><div class='hline'></div>";
+};
+function dcMetaRow(left){ var m=DC.meta; DC.meta=""; return "<div class='arow'><div class='rcp'>"+(left||"")+"</div><div class='hmeta2'>"+m+"</div></div>"; }
+_bAddr=function(s,en,ed,asp){
+  var abs=[s.firma||s.inhaber,s.adr].filter(Boolean).join(" \u00B7 ");
+  var left=(abs?"<div class='rabs'>"+esc(abs)+"</div>":"")+"<div class='rn'>"+esc(en||"-")+"</div><div class='rd'>"+esc(ed||"").replace(/\n/g,"<br>")+(asp?"<br>z. Hd. "+esc(asp):"")+"</div>";
+  return dcMetaRow(left);
+};
+function dcMoney(n){ return (parseFloat(n)||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" \u20AC"; }
+_bPos=function(pos){
+  if(!pos||!pos.length) return "<p style='color:#94a3b8;padding:14px'>Keine Positionen.</p>";
+  var g={},order=[],html="";
+  pos.forEach(function(p){ var gr=p.gruppe||"Leistungen"; if(!g[gr]){ g[gr]=[]; order.push(gr); } g[gr].push(p); });
+  order.forEach(function(grp){
+    var sum=0, rows="";
+    g[grp].forEach(function(p){
+      var gp=(parseFloat(p.menge)||0)*(parseFloat(p.ep)||0); sum+=gp;
+      rows+="<div class='ps'><div class='pb'>\u2013</div><div class='pn2'>"+esc(p.name||"-")+(p.text?"<span class='pdsc'>"+esc(p.text)+"</span>":"")+"</div>"+
+        "<div class='pq'>"+dzNum(p.menge)+" "+esc(dzEinh(p.einh))+"<small>\u00E0 "+dcMoney(p.ep)+"</small></div><div class='pp'>"+dcMoney(gp)+"</div></div>";
+    });
+    html+="<div class='grp'><div class='gh2'>"+esc(grp)+"</div>"+rows+"<div class='gz2'><span>Zwischensumme</span><span>"+dcMoney(sum)+"</span></div></div>";
+  });
+  return html;
+};
+_bSig=function(inh,kd,sig){
+  if(!DC.ang) return "";
+  var own=""; try{ own=DB.sig()||""; }catch(e){}
+  var a=DC.a||null;
+  var dat=(a&&(a.unterschriftAm||a.unterschriftDatum))?new Date(a.unterschriftAm||a.unterschriftDatum).toLocaleDateString("de-DE"):"";
+  return "<div class='sigtx'>Auftragserteilung: Mit meiner Unterschrift nehme ich das Angebot an.</div><div class='sig'><div>"+
+    (own?"<img src='"+own+"' style='height:50px;display:block;margin-bottom:3px'>":"<div style='height:50px'></div>")+"<div class='sigl'>Ort, Datum &middot; "+esc(inh||"Auftragnehmer")+"</div></div><div>"+
+    (sig?"<img src='"+sig+"' style='height:50px;display:block;margin-bottom:3px'>":"<div style='height:50px'></div>")+"<div class='sigl'>"+(sig&&dat?"Angenommen am "+dat+" &middot; ":"Ort, Datum &middot; ")+esc(kd||"Auftraggeber")+"</div></div></div>";
+};
+var _bCSS_dc=_bCSS;
+_bCSS=function(){
+  var t=dzTpl(), css=_bCSS_dc();
+  return css+
+  "body.sheet{max-width:none;margin:0}.paper{background:#fff;max-width:820px;margin:0 auto}"+
+  "@media screen{body.sheet{background:#d9dcdd;padding:14px 0 84px}.paper{box-shadow:0 2px 14px rgba(0,0,0,.2)}.fabpdf{position:fixed;right:16px;bottom:16px;z-index:9}.fabpdf button{background:"+t.tr+";color:#fff;border:0;border-radius:24px;padding:13px 22px;font-size:14px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.3)}}"+
+  "@media print{.fabpdf{display:none!important}body.sheet{background:#fff;padding:0}.paper{box-shadow:none;max-width:none}}"+
+  ".arow{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:20px 36px 4px}.rcp{flex:1}.rabs{font-size:7.5px;color:#888;border-bottom:1px solid #ccc;display:inline-block;padding-bottom:2px;margin-bottom:8px}.rn{font-size:13px;font-weight:700;color:"+t.p+"}.rd{font-size:10px;line-height:1.7;color:#555;margin-top:2px}.hmeta2{text-align:right;font-size:9.5px;line-height:1.9;color:#555;white-space:nowrap}.hmeta2 strong{color:"+t.p+"}"+
+  ".db{padding:14px 36px 26px}.dtb{background:none;padding:0 0 4px;margin:6px 0 14px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:0}.dtb h2{font-size:15px;font-weight:700;color:"+t.p+";font-style:normal;letter-spacing:0}.dtb span{color:#888;font-size:9.5px}"+
+  ".grp{margin-bottom:16px}.gh2{background:"+t.pd+";color:#fff;padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:.3px;page-break-after:avoid}"+
+  ".ps{display:grid;grid-template-columns:14px 1fr 100px 86px;gap:8px;padding:7px 12px;border-bottom:1px solid #eceae6;font-size:10px;page-break-inside:avoid}.pb{color:#888}.pn2{color:#333}.pdsc{display:block;font-size:9px;color:#8a8f94;margin-top:2px;line-height:1.5}.pq{text-align:right;color:#333}.pq small{display:block;font-size:8.5px;color:#999;margin-top:2px}.pp{text-align:right;font-weight:600;color:#333}"+
+  ".gz2{display:flex;justify-content:space-between;background:"+t.sl+";padding:9px 12px;font-size:10.5px;font-weight:700;color:"+t.p+"}"+
+  "@media (max-width:560px){.hb,.hh{padding:18px 16px}.arow{padding:14px 16px 4px;flex-wrap:wrap}.db{padding:12px 16px 20px}.ftr{padding:12px 16px 16px;grid-template-columns:1fr}.hmeta2{white-space:normal}.ps{grid-template-columns:12px 1fr 78px 72px;gap:6px;padding:7px 8px}.hb .hty{font-size:20px}}"+
+  ".sigtx{margin-top:26px;font-size:9.5px;color:#555}.sig{margin-top:6px!important}.hb,.hh,.hk{page-break-inside:avoid}";
+};
+_bWrap=function(css,tb,body,title){
+  body=String(body).replace(/(\d) EUR\b/g,"$1 \u20AC");
+  var btn="";
+  return "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+esc(title||"Dokument")+"</title><style>"+css+"</style></head><body class=\"sheet\">"+btn+"<div class=\"paper\">"+body+"</div></body></html>";
+};
+// Brief an neues Layout anpassen
+dzBriefHtml=function(b){
+  var s=DB.settings();
+  var abs=[s.firma||s.inhaber,s.adr].filter(Boolean).join(" \u00B7 ");
+  var meta="<strong>Datum:</strong> "+(b.datum?new Date(b.datum).toLocaleDateString("de-DE"):"-");
+  var head=_bHeader("",meta);
+  var left=(abs?"<div class='rabs'>"+esc(abs)+"</div>":"")+"<div class='rd' style='font-size:11px;color:#333'>"+esc(b.empf||"").replace(/\n/g,"<br>")+"</div>";
+  var body=head+dcMetaRow(left)+"<div class='brief'>"+(b.betreff?"<div class='bsub'>"+esc(b.betreff)+"</div>":"")+"<div class='btx'>"+esc(b.text||"")+"</div><div style='margin-top:6px;font-weight:600'>"+esc(s.inhaber||s.firma||"")+"</div></div>"+_bFooter("",s);
+  return _bWrap(_bCSS(),"<x>",body,"Brief");
+};
+// Angebot: Flag fuer Unterschriftsfelder
+var _angCore_dc=_angPDF_dz;
+_angPDF_dz=function(a){ DC.ang=true; DC.a=a; try{ _angCore_dc(a); } finally{ DC.ang=false; } };
+
+// Flag + Angebot fuer Unterschriftsfelder auch im Vorschau-Pfad (dokumente2.js nutzt buildAngVorschauInline)
+var _bAngPrev_dc=buildAngVorschauInline;
+buildAngVorschauInline=function(a){ DC.ang=true; DC.a=a; try{ return _bAngPrev_dc(a); } finally{ DC.ang=false; } };
