@@ -338,8 +338,8 @@ _bPos=function(pos){
 _bSig=function(inh,kd,sig){
   if(!DC.ang) return "";
   var own=""; try{ own=DB.sig()||""; }catch(e){}
-  var a=(typeof ANG!=="undefined"&&ANG.current)?ANG.current:null;
-  var dat=(a&&a.unterschriftDatum)?new Date(a.unterschriftDatum).toLocaleDateString("de-DE"):"";
+  var a=DC.a||null;
+  var dat=(a&&(a.unterschriftAm||a.unterschriftDatum))?new Date(a.unterschriftAm||a.unterschriftDatum).toLocaleDateString("de-DE"):"";
   return "<div class='sigtx'>Auftragserteilung: Mit meiner Unterschrift nehme ich das Angebot an.</div><div class='sig'><div>"+
     (own?"<img src='"+own+"' style='height:50px;display:block;margin-bottom:3px'>":"<div style='height:50px'></div>")+"<div class='sigl'>Ort, Datum &middot; "+esc(inh||"Auftragnehmer")+"</div></div><div>"+
     (sig?"<img src='"+sig+"' style='height:50px;display:block;margin-bottom:3px'>":"<div style='height:50px'></div>")+"<div class='sigl'>"+(sig&&dat?"Angenommen am "+dat+" &middot; ":"Ort, Datum &middot; ")+esc(kd||"Auftraggeber")+"</div></div></div>";
@@ -356,11 +356,12 @@ _bCSS=function(){
   ".grp{margin-bottom:16px}.gh2{background:"+t.pd+";color:#fff;padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:.3px;page-break-after:avoid}"+
   ".ps{display:grid;grid-template-columns:14px 1fr 100px 86px;gap:8px;padding:7px 12px;border-bottom:1px solid #eceae6;font-size:10px;page-break-inside:avoid}.pb{color:#888}.pn2{color:#333}.pdsc{display:block;font-size:9px;color:#8a8f94;margin-top:2px;line-height:1.5}.pq{text-align:right;color:#333}.pq small{display:block;font-size:8.5px;color:#999;margin-top:2px}.pp{text-align:right;font-weight:600;color:#333}"+
   ".gz2{display:flex;justify-content:space-between;background:"+t.sl+";padding:9px 12px;font-size:10.5px;font-weight:700;color:"+t.p+"}"+
+  "@media (max-width:560px){.hb,.hh{padding:18px 16px}.arow{padding:14px 16px 4px;flex-wrap:wrap}.db{padding:12px 16px 20px}.ftr{padding:12px 16px 16px;grid-template-columns:1fr}.hmeta2{white-space:normal}.ps{grid-template-columns:12px 1fr 78px 72px;gap:6px;padding:7px 8px}.hb .hty{font-size:20px}}"+
   ".sigtx{margin-top:26px;font-size:9.5px;color:#555}.sig{margin-top:6px!important}.hb,.hh,.hk{page-break-inside:avoid}";
 };
 _bWrap=function(css,tb,body,title){
   body=String(body).replace(/(\d) EUR\b/g,"$1 \u20AC");
-  var btn=tb?"<div class='fabpdf'><button onclick=\"window.print()\">Als PDF speichern</button></div>":"";
+  var btn="";
   return "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+esc(title||"Dokument")+"</title><style>"+css+"</style></head><body class=\"sheet\">"+btn+"<div class=\"paper\">"+body+"</div></body></html>";
 };
 // Brief an neues Layout anpassen
@@ -375,72 +376,8 @@ dzBriefHtml=function(b){
 };
 // Angebot: Flag fuer Unterschriftsfelder
 var _angCore_dc=_angPDF_dz;
-_angPDF_dz=function(a){ DC.ang=true; try{ _angCore_dc(a); } finally{ DC.ang=false; } };
+_angPDF_dz=function(a){ DC.ang=true; DC.a=a; try{ _angCore_dc(a); } finally{ DC.ang=false; } };
 
-// ---------- Saubere Vorschau (Iframe mit echtem Layout) ----------
-function dcFit(f){
-  try{
-    var d=f.contentDocument, h=d.documentElement.scrollHeight, w=f.parentNode.clientWidth, k=w/820;
-    f.style.height=h+"px"; f.style.transform="scale("+k+")"; f.parentNode.style.height=Math.round(h*k)+"px";
-  }catch(e){}
-}
-function dcCapture(fn){
-  var cap="", old=openPDF; openPDF=function(h){ cap=h; };
-  try{ fn(); }catch(e){ cap="<p>Vorschau nicht m\u00F6glich: "+esc(e.message)+"</p>"; }
-  openPDF=old;
-  return cap.replace(/<div class='fabpdf'>.*?<\/div>/,"");
-}
-function dcFrame(html){
-  return "<div style='background:#d9dcdd;border-radius:10px;overflow:hidden;width:100%'><iframe onload='dcFit(this)' style='width:820px;border:0;transform-origin:0 0;display:block;background:#fff' srcdoc=\""+html.replace(/&/g,"&amp;").replace(/\"/g,"&quot;")+"\"></iframe></div>";
-}
-buildAngVorschauInline=function(a){
-  var c=JSON.parse(JSON.stringify(a)); if(!c.nummer) c.nummer="Entwurf";
-  DC.cur={k:"ang",o:a};
-  return dcFrame(dcCapture(function(){ _angPDF_dz(c); }));
-};
-rechVorschauHTML=function(r){
-  var c=JSON.parse(JSON.stringify(r)); if(!c.nummer) c.nummer="Entwurf";
-  DC.cur={k:"rech",o:r};
-  return dcFrame(dcCapture(function(){ _rechPDF_dz(c); }));
-};
-(function(){
-  var pp=el("prevPrint");
-  if(pp) pp.onclick=function(){
-    if(!DC.cur) return;
-    if(DC.cur.k==="ang") angPDF(DC.cur.o); else rechPDF(DC.cur.o);
-  };
-})();
-
-// ---------- Kundenunterschrift (Angebot vor Ort annehmen) ----------
-angOpenSig=function(){
-  var a=ANG.current; if(!a) return;
-  var p=el("m-sig"), inner=p&&p.querySelector(".modal"); if(!inner) return;
-  var sum; try{ sum=angSummen(a); }catch(e){ sum={}; }
-  var tot=sum.brutto!=null?sum.brutto:(sum.gesamt!=null?sum.gesamt:(sum.total!=null?sum.total:null));
-  inner.innerHTML="<div class='mh'></div><h2>Unterschrift Auftraggeber</h2>"+
-    "<p style='font-size:13px;color:var(--mut);margin-bottom:10px'>"+esc(a.kundeName||"Kunde")+(a.nummer?" \u00B7 Angebot "+esc(a.nummer):"")+(tot!=null?" \u00B7 "+eur(tot):"")+"<br>Mit der Unterschrift nimmt der Auftraggeber das Angebot an.</p>"+
-    (a.unterschrift?"<div style='margin-bottom:10px'><img src='"+a.unterschrift+"' style='max-height:70px;max-width:100%;border:1px solid var(--bdr);border-radius:8px;background:#fff'><div style='font-size:12px;color:var(--mut)'>Bereits unterschrieben"+(a.unterschriftDatum?" am "+new Date(a.unterschriftDatum).toLocaleDateString("de-DE"):"")+"</div></div>":"")+
-    "<div style='border:2px solid var(--bdr);border-radius:10px;background:#fff;margin-bottom:10px;position:relative'><canvas id='dcSig' style='display:block;width:100%;height:170px;touch-action:none;border-radius:8px'></canvas><div id='dcPh' style='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#cbd5e1;font-size:13px;pointer-events:none'>Hier unterschreiben\u2026</div></div>"+
-    "<div class='row' style='gap:8px;margin-bottom:10px'><button class='btn bg2' id='dcClr'>L\u00F6schen</button><button class='btn bp' id='dcOk'>Angebot annehmen</button></div>"+
-    (a.unterschrift?"<button class='btn bg2' id='dcDel' style='margin-bottom:8px;color:var(--red)'>Unterschrift entfernen</button>":"")+
-    "<button class='btn bg2' id='dcCx'>Abbrechen</button>";
-  mo("m-sig");
-  setTimeout(function(){
-    var cv=el("dcSig"); if(!cv) return; var dpr=window.devicePixelRatio||1, r=cv.getBoundingClientRect();
-    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-    var c=cv.getContext("2d"); c.scale(dpr,dpr); c.strokeStyle="#1e293b"; c.lineWidth=2.5; c.lineCap="round"; c.lineJoin="round";
-    var down=false,has=false;
-    function P(e){ var b=cv.getBoundingClientRect(); return [e.clientX-b.left,e.clientY-b.top]; }
-    cv.onpointerdown=function(e){ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} down=true; has=true; el("dcPh").style.display="none"; var q=P(e); c.beginPath(); c.moveTo(q[0],q[1]); c.lineTo(q[0]+.1,q[1]+.1); c.stroke(); };
-    cv.onpointermove=function(e){ if(!down) return; e.preventDefault(); var q=P(e); c.lineTo(q[0],q[1]); c.stroke(); };
-    cv.onpointerup=cv.onpointercancel=function(){ down=false; };
-    el("dcClr").onclick=function(){ c.clearRect(0,0,cv.width,cv.height); has=false; el("dcPh").style.display="block"; };
-    el("dcCx").onclick=function(){ mc("m-sig"); };
-    var dl=el("dcDel"); if(dl) dl.onclick=function(){ a.unterschrift=null; a.unterschriftDatum=""; a2Flush(); mc("m-sig"); toast("Unterschrift entfernt"); renderAngEditor(); };
-    el("dcOk").onclick=function(){
-      if(!has){ toast("Bitte erst unterschreiben",true); return; }
-      a.unterschrift=cv.toDataURL("image/png"); a.unterschriftDatum=new Date().toISOString().slice(0,10); a.status="angenommen";
-      a2Flush(); mc("m-sig"); haptic("medium"); toast("Angebot angenommen"); renderAngEditor();
-    };
-  },250);
-};
+// Flag + Angebot fuer Unterschriftsfelder auch im Vorschau-Pfad (dokumente2.js nutzt buildAngVorschauInline)
+var _bAngPrev_dc=buildAngVorschauInline;
+buildAngVorschauInline=function(a){ DC.ang=true; DC.a=a; try{ return _bAngPrev_dc(a); } finally{ DC.ang=false; } };

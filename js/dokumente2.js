@@ -135,22 +135,6 @@
     }, 350);
   };
 
-  // Die gespeicherte Unterschrift erscheint auf der Auftraggeber-Seite.
-  window._bSig = function (inhaber, kunde, sig) {
-    var date = window.ANG && ANG.current && ANG.current.unterschriftAm
-      ? new Date(ANG.current.unterschriftAm).toLocaleDateString("de-DE") : "";
-    var customerSignature = sig
-      ? "<div style='height:50px;display:flex;align-items:flex-end'><img alt='Kundenunterschrift' src='" +
-        sig + "' style='max-height:48px;max-width:100%;object-fit:contain'></div>"
-      : "<div style='height:50px'></div>";
-    return "<div class='sig wb-signatures'><div><div style='height:50px'></div><div class='sigl'>Ort, Datum · " +
-      (typeof esc === "function" ? esc(inhaber || "Auftragnehmer") : (inhaber || "Auftragnehmer")) +
-      "</div></div><div>" + customerSignature + "<div class='sigl'>" +
-      (typeof esc === "function" ? esc(kunde || "Auftraggeber") : (kunde || "Auftraggeber")) +
-      (date ? " · angenommen am " + date : " · Kundenunterschrift") +
-      "</div></div></div>";
-  };
-
   var style = document.createElement("style");
   style.textContent = ".wb-document-preview{box-shadow:0 2px 14px rgba(0,0,0,.12)}#prevContent{overflow:auto;max-height:74vh;background:#e9e9e7;padding:8px;border-radius:14px}#pdf-modal-frame{display:block;width:100%;height:calc(100vh - 64px);border:0;background:#fff}#pdf-modal-bar{display:flex;align-items:center;gap:10px}#pdf-modal-title{flex:1;min-width:0}";
   document.head.appendChild(style);

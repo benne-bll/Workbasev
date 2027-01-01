@@ -277,3 +277,4 @@ body:not(.light-mode) .a2-add{ color:#1C1C1E; }
 .mat-kl{font-size:13px;color:var(--mut)}
 .mat-karte-preise{font-size:13px;font-weight:600;color:var(--txt)}
 .mat-karte-btns{margin-top:4px}
+#pdf-modal-bar{ padding-top:calc(12px + env(safe-area-inset-top)); }
